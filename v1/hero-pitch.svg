@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="fi-pitch-fade" gradientUnits="userSpaceOnUse" cx="750" cy="210" r="590" fx="750" fy="210">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="76%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="fi-pitch-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="520">
+      <rect x="0" y="0" width="800" height="520" fill="url(#fi-pitch-fade)" />
+    </mask>
+  </defs>
+
+  <g mask="url(#fi-pitch-mask)" stroke="#6EE7B7" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    
+    <path d="M 80 36 L 764 36 L 764 484 L 80 484" />
+
+    
+    <line x1="240" y1="36" x2="240" y2="484" />
+    <circle cx="240" cy="260" r="88" />
+    <circle cx="240" cy="260" r="3" fill="#6EE7B7" stroke="none" />
+
+    
+    <rect x="608" y="128" width="156" height="264" />
+
+    
+    <rect x="712" y="200" width="52" height="120" />
+
+    
+    <rect x="764" y="236" width="14" height="48" stroke-opacity="0.65" />
+
+    
+    <circle cx="660" cy="260" r="3" fill="#6EE7B7" stroke="none" />
+    <path d="M 608 191.5 A 86 86 0 0 0 608 328.5" />
+
+    
+    <path d="M 746 36 A 18 18 0 0 0 764 54" />
+    <path d="M 764 466 A 18 18 0 0 0 746 484" />
+  </g>
+</svg>
