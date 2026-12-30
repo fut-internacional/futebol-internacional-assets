@@ -1,0 +1,289 @@
+.fi-search-dialog {
+  width: min(640px, 100%);
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--fi-radius-card-md);
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.985);
+  transition: transform var(--fi-dur-fast) var(--fi-ease);
+}
+
+#fi-search-modal[data-open="true"] .fi-search-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.fi-search-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-3);
+  padding: 14px var(--fi-space-4);
+  border-bottom: 1px solid var(--fi-border-divider);
+}
+
+.fi-search-head .fi-icon {
+  color: var(--fi-text-muted);
+  width: 18px;
+  height: 18px;
+}
+
+.fi-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fi-text-primary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.98rem;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.fi-search-input::placeholder {
+  color: var(--fi-text-muted);
+}
+
+.fi-search-input:focus {
+  outline: none;
+}
+
+.fi-search-clear,
+.fi-search-close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fi-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-search-clear:hover,
+.fi-search-close:hover {
+  background-color: var(--fi-surface-inset-hover);
+  color: var(--fi-text-primary);
+}
+
+.fi-search-clear[hidden] {
+  display: none;
+}
+
+/* Filtros rapidos por tipo */
+.fi-search-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px var(--fi-space-4);
+  border-bottom: 1px solid var(--fi-border-divider);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fi-search-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fi-search-tab {
+  padding: 6px 11px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-search-tab:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-search-tab.is-active {
+  color: var(--fi-status-negociacao-text);
+  background-color: var(--fi-status-negociacao-bg);
+  border-color: var(--fi-status-negociacao-border);
+}
+
+/* Sugestoes de clubes/atletas/ligas */
+.fi-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 var(--fi-space-4) var(--fi-space-3);
+}
+
+.fi-search-chip {
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.74rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-search-chip:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+/* Corpo e lista de resultados */
+.fi-search-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--fi-space-2) 0;
+  overscroll-behavior: contain;
+}
+
+.fi-search-group-label {
+  margin: 0;
+  padding: 8px var(--fi-space-4) 6px;
+  font-family: var(--fi-font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-text-muted);
+}
+
+.fi-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--fi-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fi-search-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fi-space-3);
+  padding: 11px 12px;
+  border-radius: var(--fi-radius-inner);
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), border-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-search-item:hover,
+.fi-search-item.is-selected {
+  background-color: var(--fi-surface-inset-hover);
+  border-color: var(--fi-border-default);
+}
+
+.fi-search-item__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fi-search-item__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fi-text-primary);
+}
+
+.fi-search-item__summary {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--fi-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fi-search-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--fi-text-muted);
+}
+
+.fi-search-item__arrow {
+  color: var(--fi-text-muted);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fi-search-empty {
+  padding: var(--fi-space-8) var(--fi-space-5);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fi-space-2);
+  color: var(--fi-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.fi-search-empty small {
+  color: var(--fi-text-muted);
+  font-size: 0.78rem;
+}
+
+/* Rodape com dicas de teclado (desktop) */
+.fi-search-foot {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-3);
+  padding: 10px var(--fi-space-4);
+  border-top: 1px solid var(--fi-border-divider);
+  font-size: 0.72rem;
+  color: var(--fi-text-muted);
+}
+
+.fi-search-foot__hints {
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-3);
+}
+
+.fi-search-foot__hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (min-width: 768px) {
+  .fi-search-foot {
+    display: flex;
+  }
+}
+
+@media (max-width: 767px) {
+  #fi-search-modal {
+    padding: var(--fi-space-3);
+  }
+
+  .fi-search-dialog {
+    max-height: 86vh;
+  }
+}
