@@ -1,0 +1,5 @@
+/v1/*
+  Access-Control-Allow-Origin: https://futebol-internacional-noticias.blogspot.com
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
