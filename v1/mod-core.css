@@ -1,0 +1,805 @@
+/* --------------------------------------------------------------------------
+   CAMADA 1 — PRIMITIVOS (valores brutos; nao consumir direto nos cards)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Base obsidiana & neutros frios */
+  --fi-raw-obsidian: #080A0F;
+  --fi-raw-slate-950: #0C1018;
+  --fi-raw-slate-925: #11151E;
+  --fi-raw-slate-900: #161B26;
+  --fi-raw-slate-600: #475569;
+  --fi-raw-slate-450: #8291A6;
+  --fi-raw-slate-400: #94A3B8;
+  --fi-raw-slate-300: #CBD5E1;
+  --fi-raw-slate-100: #F1F5F9;
+
+  /* Esmeralda (Hero & Fechado) */
+  --fi-raw-emerald-950: #06241B;
+  --fi-raw-emerald-925: #082E22;
+  --fi-raw-emerald-900: #0A3628;
+  --fi-raw-emerald-500: #10B981;
+  --fi-raw-emerald-400: #34D399;
+  --fi-raw-emerald-300: #6EE7B7;
+
+  /* Azul (Negociacao, foco, filtros ativos) */
+  --fi-raw-blue-500: #3B82F6;
+  --fi-raw-blue-400: #60A5FA;
+
+  /* Ambar (Rumor & Gravidade Moderada) */
+  --fi-raw-amber-600: #D97706;
+  --fi-raw-amber-500: #F59E0B;
+  --fi-raw-amber-400: #FBBF24;
+  --fi-raw-amber-300: #FCD34D;
+
+  /* Vermelho-vinho suave (Boletim Medico & Gravidade Grave) */
+  --fi-raw-wine-800: #9F1239;
+  --fi-raw-rose-600: #E11D48;
+  --fi-raw-rose-400: #FB7185;
+  --fi-raw-rose-300: #FDA4AF;
+
+  /* Escala base de espacamento (grade 4px / 8px) */
+  --fi-space-1: 4px;
+  --fi-space-2: 8px;
+  --fi-space-3: 12px;
+  --fi-space-4: 16px;
+  --fi-space-5: 20px;
+  --fi-space-6: 24px;
+  --fi-space-7: 28px;
+  --fi-space-8: 32px;
+  --fi-space-10: 40px;
+  --fi-space-12: 48px;
+
+  /* Curva e duracoes de movimento */
+  --fi-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fi-dur-fast: 180ms;
+  --fi-dur-base: 220ms;
+  --fi-dur-slow: 260ms;
+
+  /* Camadas (z-index) */
+  --fi-z-bg: -1;
+  --fi-z-base: 1;
+  --fi-z-sticky: 20;
+  --fi-z-nav: 30;
+  --fi-z-panel: 45;
+  --fi-z-modal: 60;
+  --fi-z-toast: 80;
+}
+
+/* --------------------------------------------------------------------------
+   CAMADA 2 — SEMANTICOS (papel visual consumido pelos modulos)
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* Superficies e elevacao */
+  --fi-bg-canvas: var(--fi-raw-obsidian);
+  --fi-surface-card-solid: var(--fi-raw-slate-925);
+  --fi-surface-card: rgba(17, 21, 30, 0.72);
+  --fi-surface-card-mobile: rgba(17, 21, 30, 0.92);
+  --fi-surface-elevated-solid: var(--fi-raw-slate-900);
+  --fi-surface-elevated: rgba(22, 27, 38, 0.82);
+  --fi-surface-overlay-solid: var(--fi-raw-slate-950);
+  --fi-surface-overlay: rgba(12, 16, 24, 0.90);
+  --fi-surface-inset: rgba(255, 255, 255, 0.04);
+  --fi-surface-inset-hover: rgba(255, 255, 255, 0.08);
+
+  /* Bordas e brilho interno superior (top highlight) */
+  --fi-border-default: rgba(255, 255, 255, 0.07);
+  --fi-border-hover: rgba(255, 255, 255, 0.14);
+  --fi-border-divider: rgba(255, 255, 255, 0.05);
+  --fi-highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --fi-highlight-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* Desfoques e sombras (sombra externa reservada a flutuantes) */
+  --fi-blur-card: blur(12px) saturate(130%);
+  --fi-blur-overlay: blur(18px) saturate(135%);
+  --fi-shadow-float: 0 20px 50px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.32);
+
+  /* Gradientes radiais discretos no canvas */
+  --fi-canvas-glow-emerald: radial-gradient(
+    ellipse 62% 52% at 18% 12%,
+    rgba(16, 185, 129, 0.07) 0%,
+    rgba(16, 185, 129, 0.02) 42%,
+    transparent 74%
+  );
+  --fi-canvas-glow-slate: radial-gradient(
+    ellipse 58% 50% at 88% 28%,
+    rgba(59, 130, 246, 0.05) 0%,
+    rgba(59, 130, 246, 0.015) 45%,
+    transparent 76%
+  );
+
+  /* Hierarquia de texto (contraste AA+ em #11151E) */
+  --fi-text-primary: var(--fi-raw-slate-100);   /* ~17:1 */
+  --fi-text-article: var(--fi-raw-slate-300);   /* ~12:1 */
+  --fi-text-secondary: var(--fi-raw-slate-400); /* ~7.2:1 */
+  --fi-text-muted: var(--fi-raw-slate-450);     /* ~5.5:1 */
+  --fi-text-disabled: var(--fi-raw-slate-600);  /* decorativo */
+
+  /* Cores semanticas travadas */
+  --fi-hero-bg: linear-gradient(145deg, var(--fi-raw-emerald-950) 0%, var(--fi-raw-emerald-925) 48%, var(--fi-raw-emerald-900) 100%);
+  --fi-hero-radial: radial-gradient(ellipse 80% 75% at 88% 22%, rgba(16, 185, 129, 0.16) 0%, transparent 65%);
+  --fi-hero-border: rgba(52, 211, 153, 0.22);
+  --fi-hero-border-hover: rgba(110, 231, 183, 0.34);
+  --fi-hero-highlight: inset 0 1px 0 rgba(110, 231, 183, 0.16);
+  --fi-pitch-stroke: var(--fi-raw-emerald-300);
+  --fi-pitch-opacity: 0.11;
+  --fi-pitch-opacity-hover: 0.15;
+
+  /* Fechado & Live */
+  --fi-accent-emerald: var(--fi-raw-emerald-500);
+  --fi-status-fechado-text: var(--fi-raw-emerald-400);
+  --fi-status-fechado-bg: rgba(16, 185, 129, 0.14);
+  --fi-status-fechado-border: rgba(52, 211, 153, 0.28);
+
+  /* Negociacao, Foco & Filtros Ativos */
+  --fi-accent-blue: var(--fi-raw-blue-500);
+  --fi-status-negociacao-text: var(--fi-raw-blue-400);
+  --fi-status-negociacao-bg: rgba(59, 130, 246, 0.14);
+  --fi-status-negociacao-border: rgba(96, 165, 250, 0.28);
+  --fi-focus-ring: 0 0 0 2px var(--fi-bg-canvas), 0 0 0 4px var(--fi-accent-blue);
+
+  /* Rumor */
+  --fi-accent-amber: var(--fi-raw-amber-500);
+  --fi-status-rumor-text: var(--fi-raw-amber-400);
+  --fi-status-rumor-bg: rgba(245, 158, 11, 0.14);
+  --fi-status-rumor-border: rgba(251, 191, 36, 0.28);
+
+  /* Boletim Medico / Desfalques */
+  --fi-accent-wine: var(--fi-raw-wine-800);
+  --fi-accent-rose: var(--fi-raw-rose-600);
+  --fi-status-boletim-text: var(--fi-raw-rose-400);
+  --fi-status-boletim-bg: rgba(159, 18, 57, 0.20);
+  --fi-status-boletim-border: rgba(251, 113, 133, 0.26);
+  --fi-boletim-glow: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(159, 18, 57, 0.14) 0%, transparent 70%);
+  --fi-boletim-highlight: inset 0 1px 0 rgba(251, 113, 133, 0.14);
+
+  /* Sub-niveis de gravidade (Boletim Medico) */
+  --fi-sev-grave-bar: var(--fi-raw-rose-600);
+  --fi-sev-grave-text: var(--fi-raw-rose-300);
+  --fi-sev-moderada-bar: var(--fi-raw-amber-600);
+  --fi-sev-moderada-text: var(--fi-raw-amber-300);
+  --fi-sev-leve-bar: var(--fi-raw-slate-400);
+  --fi-sev-leve-text: var(--fi-raw-slate-300);
+
+  /* Tipografia */
+  --fi-font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fi-font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fi-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Escala tipografica fluida */
+  --fi-text-hero: clamp(1.65rem, 2.8vw, 2.45rem);
+  --fi-text-article-h1: clamp(1.75rem, 3vw, 2.5rem);
+  --fi-text-section: clamp(1.05rem, 1.3vw, 1.25rem);
+  --fi-text-module: 0.95rem;
+  --fi-text-card-title: clamp(0.95rem, 1.05vw, 1.02rem);
+  --fi-text-prose: clamp(1.02rem, 1.1vw, 1.0625rem);
+  --fi-text-ui: 0.875rem;
+  --fi-text-badge: 0.72rem;
+  --fi-text-mono: 0.78rem;
+}
+
+/* --------------------------------------------------------------------------
+   CAMADA 3 — COMPONENTES (raios concentricos, dimensoes e gaps)
+   -------------------------------------------------------------------------- */
+:root {
+  --fi-radius-card-lg: 24px;
+  --fi-radius-card-md: 20px;
+  --fi-radius-inner: 12px;
+  --fi-radius-pill: 9999px;
+
+  --fi-pad-card: var(--fi-space-5);
+  --fi-pad-card-lg: var(--fi-space-6);
+  --fi-pad-hero: var(--fi-space-8);
+
+  --fi-gap-grid: var(--fi-space-4);
+  --fi-rail-width: 64px;
+  --fi-topbar-height: 60px;
+  --fi-mobile-bar-height: 64px;
+  --fi-article-measure: 68ch;
+  --fi-container-max: 1360px;
+
+  --fi-icon-nav: 20px;
+  --fi-icon-ui: 16px;
+  --fi-icon-badge: 14px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fi-radius-card-lg: 20px;
+    --fi-radius-card-md: 16px;
+    --fi-pad-card: var(--fi-space-4);
+    --fi-pad-card-lg: var(--fi-space-4);
+    --fi-pad-hero: var(--fi-space-5);
+    --fi-gap-grid: var(--fi-space-3);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BASE SEGURA & FUNDO AMBIENTAL OBSIDIANA
+   -------------------------------------------------------------------------- */
+html {
+  background-color: var(--fi-bg-canvas);
+  color: var(--fi-text-primary);
+  font-family: var(--fi-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body.fi-body,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--fi-bg-canvas);
+  background-image: var(--fi-canvas-glow-emerald), var(--fi-canvas-glow-slate);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--fi-text-primary);
+  font-family: var(--fi-font-sans);
+  overflow-x: clip;
+}
+
+/* Reset estritamente escopado ao app (preserva iframes AdSense/Blogger) */
+.fi-shell,
+.fi-shell *,
+.fi-shell *::before,
+.fi-shell *::after,
+.fi-root,
+.fi-root *,
+.fi-root *::before,
+.fi-root *::after,
+.fi-toast-region,
+.fi-toast-region * {
+  box-sizing: border-box;
+}
+
+/* Foco de teclado acessivel */
+.fi-shell :focus-visible,
+.fi-root :focus-visible,
+.fi-toast-region :focus-visible {
+  outline: 2px solid var(--fi-accent-blue);
+  outline-offset: 2px;
+}
+
+/* Selecao de texto harmonizada */
+::selection {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: var(--fi-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   SUPERFICIES & CARDS (com fallback solido e economia no mobile)
+   -------------------------------------------------------------------------- */
+.fi-card {
+  position: relative;
+  border-radius: var(--fi-radius-card-lg);
+  padding: var(--fi-pad-card-lg);
+  background-color: var(--fi-surface-card-solid);
+  border: 1px solid var(--fi-border-default);
+  box-shadow: var(--fi-highlight-top);
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    transform var(--fi-dur-base) var(--fi-ease);
+}
+
+.fi-card--secondary {
+  border-radius: var(--fi-radius-card-md);
+  padding: var(--fi-pad-card);
+}
+
+.fi-card--interactive {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.fi-card--interactive:hover {
+  background-color: var(--fi-surface-elevated-solid);
+  border-color: var(--fi-border-hover);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (min-width: 768px) {
+    .fi-card {
+      background-color: var(--fi-surface-card);
+      -webkit-backdrop-filter: var(--fi-blur-card);
+      backdrop-filter: var(--fi-blur-card);
+    }
+
+    .fi-card--interactive:hover {
+      background-color: var(--fi-surface-elevated);
+    }
+
+    .fi-overlay-surface {
+      background-color: var(--fi-surface-overlay);
+      -webkit-backdrop-filter: var(--fi-blur-overlay);
+      backdrop-filter: var(--fi-blur-overlay);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .fi-card {
+    background-color: var(--fi-surface-card-mobile);
+  }
+}
+
+.fi-overlay-surface {
+  background-color: var(--fi-surface-overlay-solid);
+  border: 1px solid var(--fi-border-hover);
+  box-shadow: var(--fi-highlight-top-strong), var(--fi-shadow-float);
+}
+
+/* Variante Hero (Post #1 — gradiente esmeralda + SVG de campo) */
+.fi-card--hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--fi-pad-hero);
+  background-image: var(--fi-hero-radial), var(--fi-hero-bg);
+  background-color: var(--fi-raw-emerald-950);
+  border: 1px solid var(--fi-hero-border);
+  box-shadow: var(--fi-hero-highlight);
+}
+
+.fi-card--hero:hover {
+  border-color: var(--fi-hero-border-hover);
+}
+
+.fi-hero-pitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  color: var(--fi-pitch-stroke);
+  opacity: var(--fi-pitch-opacity);
+  transition: opacity var(--fi-dur-slow) var(--fi-ease);
+  z-index: 0;
+}
+
+.fi-card--hero:hover .fi-hero-pitch {
+  opacity: var(--fi-pitch-opacity-hover);
+}
+
+.fi-card--hero > :not(.fi-hero-pitch) {
+  position: relative;
+  z-index: var(--fi-z-base);
+}
+
+/* Variante Boletim Medico (brilho vinho suave no topo) */
+.fi-card--boletim {
+  background-image: var(--fi-boletim-glow);
+  box-shadow: var(--fi-boletim-highlight);
+}
+
+/* Divisores e superficies internas */
+.fi-inset {
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+  border-radius: var(--fi-radius-inner);
+  transition: background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-inset--interactive:hover {
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-divider {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background-color: var(--fi-border-divider);
+}
+
+/* --------------------------------------------------------------------------
+   TIPOGRAFIA UTILITARIA
+   -------------------------------------------------------------------------- */
+.fi-title-hero {
+  margin: 0;
+  font-family: var(--fi-font-display);
+  font-size: var(--fi-text-hero);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--fi-text-primary);
+  text-wrap: balance;
+}
+
+.fi-title-article {
+  margin: 0;
+  font-family: var(--fi-font-display);
+  font-size: var(--fi-text-article-h1);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--fi-text-primary);
+  max-width: var(--fi-article-measure);
+  text-wrap: balance;
+}
+
+.fi-title-section {
+  margin: 0;
+  font-family: var(--fi-font-display);
+  font-size: var(--fi-text-section);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--fi-text-primary);
+}
+
+.fi-title-module {
+  margin: 0;
+  font-family: var(--fi-font-sans);
+  font-size: var(--fi-text-module);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--fi-text-primary);
+}
+
+.fi-title-card {
+  margin: 0;
+  font-family: var(--fi-font-sans);
+  font-size: var(--fi-text-card-title);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: var(--fi-text-primary);
+}
+
+.fi-text-ui {
+  margin: 0;
+  font-size: var(--fi-text-ui);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--fi-text-secondary);
+}
+
+.fi-text-muted {
+  color: var(--fi-text-muted);
+}
+
+.fi-mono {
+  font-family: var(--fi-font-mono);
+  font-size: var(--fi-text-mono);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Corpo editorial dos artigos (600-900 palavras) */
+.fi-prose {
+  max-width: var(--fi-article-measure);
+  font-size: var(--fi-text-prose);
+  line-height: 1.68;
+  color: var(--fi-text-article);
+}
+
+.fi-prose p {
+  margin: 0 0 1.25em;
+}
+
+.fi-prose h2 {
+  margin: 1.8em 0 0.65em;
+  font-family: var(--fi-font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--fi-text-primary);
+}
+
+.fi-prose h3 {
+  margin: 1.4em 0 0.5em;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--fi-text-primary);
+}
+
+.fi-prose a {
+  color: var(--fi-status-fechado-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(52, 211, 153, 0.4);
+}
+
+.fi-prose a:hover {
+  text-decoration-color: var(--fi-status-fechado-text);
+}
+
+/* --------------------------------------------------------------------------
+   BADGES, PILULAS & INDICADORES DE GRAVIDADE
+   -------------------------------------------------------------------------- */
+.fi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill);
+  font-family: var(--fi-font-sans);
+  font-size: var(--fi-text-badge);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fi-text-secondary);
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+}
+
+.fi-badge--fechado {
+  color: var(--fi-status-fechado-text);
+  background-color: var(--fi-status-fechado-bg);
+  border-color: var(--fi-status-fechado-border);
+}
+
+.fi-badge--negociacao {
+  color: var(--fi-status-negociacao-text);
+  background-color: var(--fi-status-negociacao-bg);
+  border-color: var(--fi-status-negociacao-border);
+}
+
+.fi-badge--rumor {
+  color: var(--fi-status-rumor-text);
+  background-color: var(--fi-status-rumor-bg);
+  border-color: var(--fi-status-rumor-border);
+}
+
+.fi-badge--boletim,
+.fi-badge--grave {
+  color: var(--fi-status-boletim-text);
+  background-color: var(--fi-status-boletim-bg);
+  border-color: var(--fi-status-boletim-border);
+}
+
+.fi-badge--moderada {
+  color: var(--fi-sev-moderada-text);
+  background-color: var(--fi-status-rumor-bg);
+  border-color: var(--fi-status-rumor-border);
+}
+
+.fi-badge--leve {
+  color: var(--fi-sev-leve-text);
+  background-color: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+/* Trilho e barras de gravidade (Boletim) / destaque (Radar) */
+.fi-meter {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--fi-radius-pill);
+  background-color: var(--fi-surface-inset);
+  overflow: hidden;
+}
+
+.fi-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--fi-accent-emerald);
+  transition: width var(--fi-dur-slow) var(--fi-ease);
+}
+
+.fi-meter__fill--grave {
+  width: 100%;
+  background-color: var(--fi-sev-grave-bar);
+}
+
+.fi-meter__fill--moderada {
+  width: 60%;
+  background-color: var(--fi-sev-moderada-bar);
+}
+
+.fi-meter__fill--leve {
+  width: 30%;
+  background-color: var(--fi-sev-leve-bar);
+}
+
+/* Selo de atalho Cmd+K */
+.fi-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-family: var(--fi-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fi-text-muted);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--fi-border-default);
+}
+
+/* Indicador discreto "ao vivo" */
+.fi-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--fi-accent-emerald);
+  flex-shrink: 0;
+}
+
+.fi-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--fi-accent-emerald);
+  opacity: 0.55;
+  animation: fi-pulse 2.2s var(--fi-ease) infinite;
+}
+
+@keyframes fi-pulse {
+  0% { transform: scale(0.75); opacity: 0.65; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   ICONES VETORIAIS (24x24, contorno fino arredondado)
+   -------------------------------------------------------------------------- */
+.fi-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--fi-icon-ui);
+  height: var(--fi-icon-ui);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.fi-icon--nav {
+  width: var(--fi-icon-nav);
+  height: var(--fi-icon-nav);
+  stroke-width: 1.75;
+}
+
+.fi-icon--badge {
+  width: var(--fi-icon-badge);
+  height: var(--fi-icon-badge);
+  stroke-width: 1.5;
+}
+
+.fi-icon--boletim {
+  color: var(--fi-status-boletim-text);
+}
+
+/* --------------------------------------------------------------------------
+   SKELETON LOADING (evita pulo de layout / CLS)
+   -------------------------------------------------------------------------- */
+.fi-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+.fi-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.055) 50%,
+    transparent 100%
+  );
+  animation: fi-shimmer 1.8s var(--fi-ease) infinite;
+}
+
+@keyframes fi-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* --------------------------------------------------------------------------
+   TOASTS DISCRETOS (desktop inferior direito / mobile acima da barra)
+   -------------------------------------------------------------------------- */
+.fi-toast-region {
+  position: fixed;
+  right: var(--fi-space-5);
+  bottom: var(--fi-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-2);
+  width: min(360px, calc(100vw - 32px));
+  z-index: var(--fi-z-toast);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .fi-toast-region {
+    right: var(--fi-space-4);
+    left: var(--fi-space-4);
+    bottom: calc(var(--fi-mobile-bar-height) + var(--fi-space-3));
+    width: auto;
+  }
+}
+
+.fi-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-3);
+  padding: 12px 16px;
+  border-radius: var(--fi-radius-inner);
+  font-size: var(--fi-text-ui);
+  line-height: 1.4;
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-overlay-solid);
+  border: 1px solid var(--fi-border-hover);
+  border-left: 3px solid var(--fi-accent-emerald);
+  box-shadow: var(--fi-highlight-top), var(--fi-shadow-float);
+  pointer-events: auto;
+  animation: fi-toast-in var(--fi-dur-base) var(--fi-ease) forwards;
+}
+
+.fi-toast--info { border-left-color: var(--fi-accent-blue); }
+.fi-toast--rumor { border-left-color: var(--fi-accent-amber); }
+.fi-toast--error { border-left-color: var(--fi-accent-rose); }
+
+@keyframes fi-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   VIEW TRANSITIONS API & ACESSIBILIDADE
+   -------------------------------------------------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--fi-dur-fast);
+  animation-timing-function: var(--fi-ease);
+}
+
+.fi-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-shell *,
+  .fi-shell *::before,
+  .fi-shell *::after,
+  .fi-root *,
+  .fi-root *::before,
+  .fi-root *::after,
+  .fi-toast-region * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fi-live-dot::after,
+  .fi-skeleton::after {
+    animation: none !important;
+    display: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
