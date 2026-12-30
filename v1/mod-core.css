@@ -1,3 +1,10 @@
+/* ==========================================================================
+   Futebol Internacional — Design System, Tokens & Layout Bento Grid (v1)
+   Arquivo: /v1/mod-core.css
+   Isolamento: todas as variaveis (--fi-*) e classes (.fi-*) sao prefixadas
+   para nao colidir com estilos nativos do Blogger ou scripts de AdSense.
+   ========================================================================== */
+
 /* --------------------------------------------------------------------------
    CAMADA 1 — PRIMITIVOS (valores brutos; nao consumir direto nos cards)
    -------------------------------------------------------------------------- */
@@ -725,7 +732,7 @@ body {
   .fi-toast-region {
     right: var(--fi-space-4);
     left: var(--fi-space-4);
-    bottom: calc(var(--fi-mobile-bar-height) + var(--fi-space-3));
+    bottom: calc(var(--fi-mobile-bar-height) + env(safe-area-inset-bottom, 0px) + var(--fi-space-3));
     width: auto;
   }
 }
@@ -776,6 +783,496 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ==========================================================================
+   PASSO 6 — WIREFRAME RESPONSIVO, SHELL, SLOTS & ADSENSE
+   ========================================================================== */
+
+/* Shell principal: Rail lateral fixo (desktop) + coluna principal */
+.fi-shell {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Rail vertical fino (apenas >= 768px) */
+#fi-nav-rail {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  #fi-nav-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--fi-rail-width);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--fi-space-4) 0;
+    gap: var(--fi-space-2);
+    background-color: var(--fi-surface-overlay-solid);
+    border-right: 1px solid var(--fi-border-default);
+    z-index: var(--fi-z-nav);
+  }
+}
+
+/* Coluna principal (topbar + main + footer) */
+#fi-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--fi-mobile-bar-height) + env(safe-area-inset-bottom, 0px) + 32px);
+}
+
+@media (min-width: 768px) {
+  #fi-main-wrap {
+    padding-left: var(--fi-rail-width);
+    padding-bottom: var(--fi-space-8);
+  }
+}
+
+/* Topbar flutuante (sticky, com folga para evitar colisoes) */
+#fi-topbar {
+  position: sticky;
+  top: var(--fi-space-3);
+  z-index: var(--fi-z-sticky);
+  width: calc(100% - 24px);
+  max-width: var(--fi-container-max);
+  min-height: var(--fi-topbar-height);
+  margin: var(--fi-space-3) auto var(--fi-space-4);
+  padding: 0 var(--fi-space-4);
+  border-radius: var(--fi-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-3);
+}
+
+@media (min-width: 768px) {
+  #fi-topbar {
+    width: calc(100% - 48px);
+    padding: 0 var(--fi-space-5);
+  }
+}
+
+/* Barra inferior fixa (apenas mobile < 768px) */
+#fi-nav-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--fi-mobile-bar-height) + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--fi-space-2) env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: var(--fi-surface-overlay-solid);
+  border-top: 1px solid var(--fi-border-hover);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.38);
+  z-index: var(--fi-z-nav);
+}
+
+@media (min-width: 768px) {
+  #fi-nav-mobile {
+    display: none;
+  }
+}
+
+/* Conteiner central de leitura e Bento Grid */
+#fi-main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--fi-container-max) + 48px);
+  margin: 0 auto;
+  padding: 0 var(--fi-space-3);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  #fi-main {
+    padding: 0 var(--fi-space-6);
+  }
+}
+
+/* Barra de progresso de leitura (paginas internas de artigo) */
+#fi-slot-reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: calc(var(--fi-z-nav) + 5);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   BENTO GRID — MAIN PAGE (#fi-bento-grid)
+   Mobile-first: 1 coluna na ordem de consulta rapida
+   -------------------------------------------------------------------------- */
+#fi-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fi-gap-grid);
+  align-items: stretch;
+}
+
+/* Slots agem como ancoras de posicionamento (cards internos usam .fi-card) */
+.fi-slot {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: calc(var(--fi-topbar-height) + 28px);
+}
+
+.fi-slot > .fi-card {
+  flex: 1;
+}
+
+/* Ordem de consulta MOBILE (< 768px):
+   Hero -> Giro -> Ad 1 -> Mercado -> Timeline -> Radar -> Boletim
+   -> Ad 2 -> Destaques (#2-#4) -> Ultimas (#5-#10) -> Ad 3 */
+#fi-slot-hero      { order: 1; min-height: 280px; }
+#fi-slot-giro      { order: 2; min-height: 180px; }
+#fi-ad-slot-1      { order: 3; }
+#fi-slot-mercado   { order: 4; min-height: 260px; }
+#fi-slot-timeline  { order: 5; min-height: 240px; }
+#fi-slot-radar     { order: 6; min-height: 200px; }
+#fi-slot-boletim   { order: 7; min-height: 220px; }
+#fi-ad-slot-2      { order: 8; }
+#fi-slot-destaques { order: 9; }
+#fi-slot-ultimas   { order: 10; }
+#fi-ad-slot-3      { order: 11; }
+
+/* Sub-grades de posts (Destaques #2-#4 e Ultimas #5-#10) */
+.fi-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-3);
+  margin: var(--fi-space-2) 0 var(--fi-space-3);
+}
+
+.fi-posts-row,
+.fi-posts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fi-gap-grid);
+}
+
+/* TABLET (768px a 1023px): grade de 6 colunas */
+@media (min-width: 768px) {
+  #fi-bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  #fi-slot-hero      { order: 1; grid-column: 1 / -1; min-height: 300px; }
+  #fi-slot-giro      { order: 2; grid-column: 1 / span 3; min-height: 230px; }
+  #fi-slot-radar     { order: 3; grid-column: 4 / span 3; min-height: 230px; }
+  #fi-ad-slot-1      { order: 4; grid-column: 1 / -1; }
+  #fi-slot-mercado   { order: 5; grid-column: 1 / -1; min-height: 300px; }
+  #fi-slot-boletim   { order: 6; grid-column: 1 / span 3; min-height: 280px; }
+  #fi-slot-timeline  { order: 7; grid-column: 4 / span 3; min-height: 280px; }
+  #fi-slot-destaques { order: 8; grid-column: 1 / -1; }
+  #fi-ad-slot-2      { order: 9; grid-column: 1 / -1; }
+  #fi-slot-ultimas   { order: 10; grid-column: 1 / -1; }
+  #fi-ad-slot-3      { order: 11; grid-column: 1 / -1; }
+
+  .fi-posts-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fi-posts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* DESKTOP 16:9 (>= 1024px): grade Bento de 12 colunas */
+@media (min-width: 1024px) {
+  #fi-bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  /* Zona 1: Hero 2x2 (cols 1-8) + Giro (cols 9-12) + Radar (cols 9-12) */
+  #fi-slot-hero {
+    order: 1;
+    grid-column: 1 / span 8;
+    grid-row: 1 / span 2;
+    min-height: 440px;
+  }
+
+  #fi-slot-giro {
+    order: 2;
+    grid-column: 9 / span 4;
+    grid-row: 1;
+    min-height: 212px;
+  }
+
+  #fi-slot-radar {
+    order: 3;
+    grid-column: 9 / span 4;
+    grid-row: 2;
+    min-height: 212px;
+  }
+
+  /* AdSense 1: entre Zona 1 e Zona 2 */
+  #fi-ad-slot-1 {
+    order: 4;
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  /* Zona 2: Mercado [largo 5] + Boletim [medio 4] + Timeline [compacto 3] */
+  #fi-slot-mercado {
+    order: 5;
+    grid-column: 1 / span 5;
+    grid-row: 4;
+    min-height: 360px;
+  }
+
+  #fi-slot-boletim {
+    order: 6;
+    grid-column: 6 / span 4;
+    grid-row: 4;
+    min-height: 360px;
+  }
+
+  #fi-slot-timeline {
+    order: 7;
+    grid-column: 10 / span 3;
+    grid-row: 4;
+    min-height: 360px;
+  }
+
+  /* Zona 2 (faixa inferior): Destaques da Redacao (Posts #2-#4) */
+  #fi-slot-destaques {
+    order: 8;
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+
+  /* AdSense 2: entre Zona 2 e Zona 3 */
+  #fi-ad-slot-2 {
+    order: 9;
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+
+  /* Zona 3: Ultimas Materias 3x2 (Posts #5-#10) */
+  #fi-slot-ultimas {
+    order: 10;
+    grid-column: 1 / -1;
+    grid-row: 7;
+  }
+
+  /* AdSense 3: encerramento antes do footer */
+  #fi-ad-slot-3 {
+    order: 11;
+    grid-column: 1 / -1;
+    grid-row: 8;
+  }
+
+  .fi-posts-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fi-posts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SLOTS DE ARTIGO INDIVIDUAL (paginas internas)
+   -------------------------------------------------------------------------- */
+#fi-post-shell {
+  width: 100%;
+  max-width: 780px;
+  margin: var(--fi-space-4) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-5);
+}
+
+#fi-slot-post-breadcrumb {
+  min-height: 22px;
+}
+
+#fi-blogger-main {
+  min-width: 0;
+}
+
+#fi-slot-post-related {
+  margin-top: var(--fi-space-2);
+}
+
+.fi-related-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fi-gap-grid);
+}
+
+@media (min-width: 768px) {
+  .fi-related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ADSENSE — BLOCOS DE TAMANHO FIXO & ESPACAMENTO SEGURO (anti-CLS / anti-toque)
+   -------------------------------------------------------------------------- */
+.fi-ad-wrap {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding-block: var(--fi-space-3); /* + grid gap = 24px mobile / 28px desktop */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.fi-ad-label {
+  margin: 0 0 var(--fi-space-2);
+  font-family: var(--fi-font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fi-text-muted);
+  user-select: none;
+}
+
+.fi-ad-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--fi-radius-inner);
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+}
+
+/* Mobile (< 768px): Slot 1 compacto (320x100) / Slots 2, 3 e post (300x250) */
+.fi-ad-box--slot1 {
+  max-width: 320px;
+  min-height: 100px;
+}
+
+.fi-ad-box--slot2,
+.fi-ad-box--slot3,
+.fi-ad-box--post {
+  max-width: 300px;
+  min-height: 250px;
+}
+
+/* Tablet e Notebook medio (768px a 1119px): Leaderboard 728x90 */
+@media (min-width: 768px) {
+  .fi-ad-box--slot1,
+  .fi-ad-box--slot2,
+  .fi-ad-box--slot3,
+  .fi-ad-box--post {
+    max-width: 728px;
+    min-height: 90px;
+  }
+}
+
+/* Desktop amplo (>= 1120px): Large Leaderboard 970x90 nos slots principais */
+@media (min-width: 1120px) {
+  .fi-ad-box--slot1,
+  .fi-ad-box--slot2 {
+    max-width: 970px;
+    min-height: 90px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   RODAPE MINIMALISTA
+   -------------------------------------------------------------------------- */
+#fi-footer {
+  width: 100%;
+  max-width: calc(var(--fi-container-max) + 48px);
+  margin: var(--fi-space-8) auto 0;
+  padding: var(--fi-space-6) var(--fi-space-3) var(--fi-space-4);
+  border-top: 1px solid var(--fi-border-divider);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  color: var(--fi-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  #fi-footer {
+    padding: var(--fi-space-6) var(--fi-space-6) var(--fi-space-4);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.fi-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fi-space-4);
+}
+
+.fi-footer-links a {
+  color: var(--fi-text-secondary);
+  text-decoration: none;
+  transition: color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-footer-links a:hover {
+  color: var(--fi-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   OVERLAIS VAZIOS (Search Modal & Timeline Drawer — preenchidos nos PASSOS 7/8)
+   -------------------------------------------------------------------------- */
+#fi-timeline-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  z-index: var(--fi-z-panel);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(100%);
+  transition:
+    transform var(--fi-dur-slow) var(--fi-ease),
+    opacity var(--fi-dur-fast) var(--fi-ease);
+}
+
+#fi-timeline-drawer[data-open="true"] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#fi-search-modal {
+  position: fixed;
+  inset: 0;
+  padding: min(12vh, 96px) var(--fi-space-4) var(--fi-space-4);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background-color: rgba(4, 6, 10, 0.72);
+  z-index: var(--fi-z-modal);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--fi-dur-fast) var(--fi-ease);
+}
+
+#fi-search-modal[data-open="true"] {
+  pointer-events: auto;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
