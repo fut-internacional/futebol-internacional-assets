@@ -319,6 +319,87 @@
     return EDITORIA_META.ligas;
   }
 
+  /* Paleta viva embaralhada uma vez por recarregamento (contraste AA+ no branco) */
+  var SOLID_PALETTE = [
+    { key: "ligas", boxClass: "fi-box-solid--ligas", bg: "#15803D", hoverBg: "#057A34" },
+    { key: "mercado", boxClass: "fi-box-solid--mercado", bg: "#1D4ED8", hoverBg: "#005BB5" },
+    { key: "champions", boxClass: "fi-box-solid--champions", bg: "#6D28D9", hoverBg: "#5B21B6" },
+    { key: "bastidores", boxClass: "fi-box-solid--bastidores", bg: "#B45309", hoverBg: "#92400E" },
+    { key: "boletim", boxClass: "fi-box-solid--boletim", bg: "#C4170C", hoverBg: "#A5120A" },
+    { key: "teal", boxClass: "fi-box-solid--teal", bg: "#0F766E", hoverBg: "#115E59" },
+    { key: "laranja", boxClass: "fi-box-solid--laranja", bg: "#C2410C", hoverBg: "#9A3412" },
+    { key: "indigo", boxClass: "fi-box-solid--indigo", bg: "#4338CA", hoverBg: "#3730A3" },
+    { key: "magenta", boxClass: "fi-box-solid--magenta", bg: "#BE185D", hoverBg: "#9D174D" },
+  ];
+
+  var SOLID_LAST_KEY = "fi_solid_last_lead";
+  var solidPalettePool = null;
+  var solidPaletteCursor = 0;
+
+  function buildSolidPalettePool() {
+    var pool = SOLID_PALETTE.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+
+    var lastLead = null;
+    try {
+      if (global.sessionStorage) {
+        lastLead = global.sessionStorage.getItem(SOLID_LAST_KEY);
+      }
+    } catch (_) {
+      lastLead = null;
+    }
+    if (lastLead && pool.length > 1 && pool[0].key === lastLead) {
+      var swapIdx = 1 + Math.floor(Math.random() * (pool.length - 1));
+      var first = pool[0];
+      pool[0] = pool[swapIdx];
+      pool[swapIdx] = first;
+    }
+
+    try {
+      if (global.sessionStorage) {
+        global.sessionStorage.setItem(SOLID_LAST_KEY, pool[0].key);
+      }
+    } catch (_) {
+      /* modo privado ou storage bloqueado: ignora silenciosamente */
+    }
+    return pool;
+  }
+
+  function ensureSolidPalettePool() {
+    if (!solidPalettePool) {
+      solidPalettePool = buildSolidPalettePool();
+      solidPaletteCursor = 0;
+    }
+    return solidPalettePool;
+  }
+
+  function getSolidPalette() {
+    return ensureSolidPalettePool().slice();
+  }
+
+  function pickSolidColors(count, offset) {
+    var pool = ensureSolidPalettePool();
+    var n = Math.max(0, Math.floor(Number(count) || 0));
+    var start = Math.max(0, Math.floor(Number(offset) || 0));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push(pool[(start + i) % pool.length]);
+    }
+    return out;
+  }
+
+  function nextSolidColor() {
+    var pool = ensureSolidPalettePool();
+    var item = pool[solidPaletteCursor % pool.length];
+    solidPaletteCursor += 1;
+    return item;
+  }
+
   var TIPO_META = {
     mercado: { label: "Mercado", badge: "fi-badge--mercado", icon: "mercado", editoria: "mercado" },
     lesao: { label: "Boletim", badge: "fi-badge--boletim", icon: "boletim", editoria: "boletim" },
@@ -1062,6 +1143,9 @@
       debounce: debounce,
       getTipoMeta: getTipoMeta,
       getEditoriaMeta: getEditoriaMeta,
+      getSolidPalette: getSolidPalette,
+      pickSolidColors: pickSolidColors,
+      nextSolidColor: nextSolidColor,
     },
     boot: boot,
   };
