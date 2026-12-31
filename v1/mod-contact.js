@@ -3,9 +3,10 @@
 
   if (!global.FI || typeof global.FI.register !== "function") return;
 
-  var DEFAULT_TITLE = "Contato";
-  var DEFAULT_INTRO =
-    "Envie sugestões de pauta, correções, dúvidas ou propostas de parceria. Nossa equipe responde assim que possível.";
+  var DEFAULT_ENDPOINT = "https://formspree.io/f/xjgpjlrj";
+  var DEFAULT_NEXT_URL = "https://futebol-internacional-noticias.blogspot.com";
+  var DEFAULT_TITLE = "Contato e Suporte";
+  var DEFAULT_INTRO = "Dúvidas, sugestões ou problemas técnicos? Envie uma mensagem direta.";
   var DEFAULT_BADGE = "Redação";
   var MAX_MESSAGE_LENGTH = 2000;
   var MIN_MESSAGE_LENGTH = 10;
@@ -143,9 +144,13 @@
     var esc = FI.utils.escapeHtml;
     var cfg = ctx.config || {};
     var seed = readSeedContactData(slot, FI);
+    var isEmbedded = Boolean(slot.closest && slot.closest(".fi-page-card"));
 
-    var cardTitle = String(slot.getAttribute("data-fi-contact-title") || "").trim() || DEFAULT_TITLE;
-    var introText = String(slot.getAttribute("data-fi-contact-intro") || "").trim() || DEFAULT_INTRO;
+    var explicitTitle = String(slot.getAttribute("data-fi-contact-title") || "").trim();
+    var explicitIntro = String(slot.getAttribute("data-fi-contact-intro") || "").trim();
+
+    var cardTitle = explicitTitle || DEFAULT_TITLE;
+    var introText = explicitIntro || (isEmbedded ? "" : DEFAULT_INTRO);
     var badgeText = String(slot.getAttribute("data-fi-contact-badge") || "").trim() || DEFAULT_BADGE;
     var responseTime = String(slot.getAttribute("data-fi-contact-response") || "").trim();
     var locationText = String(slot.getAttribute("data-fi-contact-location") || "").trim();
@@ -157,11 +162,17 @@
     var contactEmail = isValidEmail(rawEmail) ? rawEmail : "";
 
     var endpoint = safeEndpointUrl(
-      slot.getAttribute("data-fi-contact-endpoint") || cfg.contactEndpoint || "",
+      slot.getAttribute("data-fi-contact-endpoint") || cfg.contactEndpoint || DEFAULT_ENDPOINT,
       FI
     );
+    var nextUrl =
+      safeEndpointUrl(
+        slot.getAttribute("data-fi-contact-next") || cfg.blogUrl || DEFAULT_NEXT_URL,
+        FI
+      ) || DEFAULT_NEXT_URL;
 
     var links = seed.links.slice();
+    var showHead = !isEmbedded || Boolean(explicitTitle);
     var hasInfoCol = Boolean(introText || contactEmail || responseTime || locationText || links.length);
 
     var isSubmitting = false;
@@ -172,7 +183,7 @@
       return [
         "Assunto: " + subjectLabel,
         "Nome: " + values.nome,
-        "E-mail: " + values.email,
+        "E-mail: " + (values.email || "Não informado"),
         "",
         values.mensagem,
       ].join("\n");
@@ -255,7 +266,7 @@
 
       return (
         '<div class="fi-contact-info">' +
-        '<p class="fi-contact-intro">' + esc(introText) + "</p>" +
+        (introText ? '<p class="fi-contact-intro">' + esc(introText) + "</p>" : "") +
         (channelsHtml ? '<div class="fi-contact-channels">' + channelsHtml + "</div>" : "") +
         linksHtml +
         '<p class="fi-contact-note">' + esc(modeNote) + "</p>" +
@@ -268,23 +279,26 @@
         return '<option value="' + esc(opt.value) + '">' + esc(opt.label) + "</option>";
       }).join("");
 
-      var submitLabel = endpoint ? "Enviar mensagem" : contactEmail ? "Abrir no e-mail" : "Preparar mensagem";
+      var submitLabel = endpoint ? "Enviar Mensagem" : contactEmail ? "Abrir no e-mail" : "Preparar mensagem";
+      var formAttrs = endpoint ? ' action="' + esc(endpoint) + '" method="POST"' : "";
+      var nextInput = endpoint ? '<input type="hidden" name="_next" value="' + esc(nextUrl) + '" />' : "";
 
       return (
-        '<form class="fi-contact-form" data-fi-contact-form="true" novalidate>' +
+        '<form class="fi-contact-form" data-fi-contact-form="true"' + formAttrs + " novalidate>" +
+        nextInput +
         '<div class="fi-contact-hp" aria-hidden="true">' +
         '<label for="fi-contact-website">Não preencha este campo</label>' +
         '<input type="text" id="fi-contact-website" name="website" tabindex="-1" autocomplete="off" />' +
         "</div>" +
         '<div class="fi-contact-row">' +
         '<div class="fi-contact-field">' +
-        '<label class="fi-contact-label" for="fi-contact-nome">Nome<span class="fi-contact-req" aria-hidden="true">*</span></label>' +
-        '<input type="text" id="fi-contact-nome" name="nome" class="fi-contact-input" placeholder="Seu nome" autocomplete="name" maxlength="120" required />' +
+        '<label class="fi-contact-label" for="fi-contact-nome">Nome ou Pseudônimo<span class="fi-contact-req" aria-hidden="true">*</span></label>' +
+        '<input type="text" id="fi-contact-nome" name="nome" class="fi-contact-input" placeholder="Seu nome ou pseudônimo" autocomplete="name" maxlength="120" required />' +
         '<span class="fi-contact-field-error" data-fi-err="nome" hidden></span>' +
         "</div>" +
         '<div class="fi-contact-field">' +
-        '<label class="fi-contact-label" for="fi-contact-email">E-mail<span class="fi-contact-req" aria-hidden="true">*</span></label>' +
-        '<input type="email" id="fi-contact-email" name="email" class="fi-contact-input" placeholder="voce@exemplo.com" autocomplete="email" maxlength="254" required />' +
+        '<label class="fi-contact-label" for="fi-contact-email">E-mail (opcional, se quiser resposta)</label>' +
+        '<input type="email" id="fi-contact-email" name="email" class="fi-contact-input" placeholder="voce@exemplo.com" autocomplete="email" maxlength="254" />' +
         '<span class="fi-contact-field-error" data-fi-err="email" hidden></span>' +
         "</div>" +
         "</div>" +
@@ -318,16 +332,21 @@
     }
 
     function render() {
+      var cardClass = "fi-card fi-contact-card" + (isEmbedded ? " fi-contact-card--embedded" : "");
       var layoutClass = "fi-contact-layout" + (hasInfoCol ? " fi-contact-layout--split" : "");
+      var headHtml = showHead
+        ? '<div class="fi-contact-head">' +
+          '<div class="fi-contact-head__left">' +
+          '<span class="fi-contact-head__icon">' + MAIL_ICON_SVG + "</span>" +
+          '<h2 class="fi-title-module">' + esc(cardTitle) + "</h2>" +
+          "</div>" +
+          (badgeText ? '<span class="fi-contact-badge">' + esc(badgeText) + "</span>" : "") +
+          "</div>"
+        : "";
+
       slot.innerHTML =
-        '<article class="fi-card fi-contact-card" aria-label="' + esc(cardTitle) + '">' +
-        '<div class="fi-contact-head">' +
-        '<div class="fi-contact-head__left">' +
-        '<span class="fi-contact-head__icon">' + MAIL_ICON_SVG + "</span>" +
-        '<h2 class="fi-title-module">' + esc(cardTitle) + "</h2>" +
-        "</div>" +
-        (badgeText ? '<span class="fi-contact-badge">' + esc(badgeText) + "</span>" : "") +
-        "</div>" +
+        '<article class="' + cardClass + '" aria-label="' + esc(cardTitle) + '">' +
+        headHtml +
         '<div class="fi-contact-body">' +
         '<div class="' + layoutClass + '">' +
         (hasInfoCol ? buildInfoHtml() : "") +
@@ -390,7 +409,7 @@
       if (loading) {
         btn.innerHTML = '<span class="fi-contact-spinner" aria-hidden="true"></span><span>Enviando...</span>';
       } else {
-        var label = endpoint ? "Enviar mensagem" : contactEmail ? "Abrir no e-mail" : "Preparar mensagem";
+        var label = endpoint ? "Enviar Mensagem" : contactEmail ? "Abrir no e-mail" : "Preparar mensagem";
         btn.innerHTML = SEND_ICON_SVG + "<span>" + esc(label) + "</span>";
       }
     }
@@ -411,8 +430,8 @@
         setFieldError(form, "nome", "");
       }
 
-      if (!isValidEmail(email)) {
-        setFieldError(form, "email", "Informe um endereço de e-mail válido.");
+      if (email && !isValidEmail(email)) {
+        setFieldError(form, "email", "Informe um endereço de e-mail válido ou deixe em branco.");
         firstInvalid = firstInvalid || form.elements.email;
       } else {
         setFieldError(form, "email", "");
@@ -530,6 +549,19 @@
         lastFormattedText = buildFormattedMessage(check.values);
 
         if (endpoint) {
+          var payload = {
+            nome: check.values.nome,
+            assunto: check.values.assunto,
+            assunto_label: check.values.assunto_label,
+            mensagem: check.values.mensagem,
+            pagina: check.values.pagina,
+            sent_at: new Date().toISOString(),
+          };
+          if (check.values.email) {
+            payload.email = check.values.email;
+            payload._replyto = check.values.email;
+          }
+
           setSubmitting(form, true);
           fetch(endpoint, {
             method: "POST",
@@ -537,15 +569,7 @@
               "Content-Type": "application/json",
               Accept: "application/json",
             },
-            body: JSON.stringify({
-              nome: check.values.nome,
-              email: check.values.email,
-              assunto: check.values.assunto,
-              assunto_label: check.values.assunto_label,
-              mensagem: check.values.mensagem,
-              pagina: check.values.pagina,
-              sent_at: new Date().toISOString(),
-            }),
+            body: JSON.stringify(payload),
           })
             .then(function (res) {
               if (!res.ok) throw new Error("HTTP " + res.status);
