@@ -1,0 +1,190 @@
+.fi-hero-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 390px;
+  height: 100%;
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: var(--fi-radius-card-lg, 24px);
+  overflow: hidden;
+  border: 1px solid var(--fi-status-fechado-border, rgba(16, 185, 129, 0.28));
+  background:
+    radial-gradient(110% 95% at 8% 4%, rgba(16, 185, 129, 0.28) 0%, rgba(6, 44, 34, 0.62) 42%, rgba(9, 14, 18, 0.96) 100%),
+    linear-gradient(160deg, #071f18 0%, #0a1218 58%, #080a0f 100%);
+  box-shadow: var(--fi-highlight-top, inset 0 1px 0 rgba(255, 255, 255, 0.08));
+  transition: border-color var(--fi-dur-fast, 180ms) var(--fi-ease, ease), transform var(--fi-dur-fast, 180ms) var(--fi-ease, ease);
+}
+
+.fi-hero-card--link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.fi-hero-card--link:hover {
+  border-color: var(--fi-hero-border-hover, rgba(52, 211, 153, 0.52));
+}
+
+.fi-hero__pitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.24;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.fi-hero__glow {
+  position: absolute;
+  top: -28%;
+  right: -18%;
+  width: 65%;
+  height: 75%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.16) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fi-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--fi-space-5, 22px);
+  height: 100%;
+}
+
+.fi-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fi-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fi-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill, 999px);
+  font-family: var(--fi-font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fi-status-fechado-text, #6ee7b7);
+  background-color: rgba(6, 78, 59, 0.52);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+}
+
+.fi-hero__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 64ch;
+  margin-top: auto;
+}
+
+.fi-hero__title {
+  margin: 0;
+  font-family: var(--fi-font-display, system-ui, sans-serif);
+  font-size: clamp(1.55rem, 2.75vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--fi-text-primary, #f8fafc);
+  text-wrap: balance;
+}
+
+.fi-hero__summary {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+  line-height: 1.56;
+  color: rgba(226, 232, 240, 0.84);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 58ch;
+}
+
+.fi-hero__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fi-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 0.78rem;
+  color: rgba(203, 213, 225, 0.76);
+}
+
+.fi-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--fi-radius-pill, 999px);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #03150e;
+  background-color: var(--fi-status-fechado-text, #6ee7b7);
+  transition: transform var(--fi-dur-fast, 180ms) var(--fi-ease, ease), filter var(--fi-dur-fast, 180ms) var(--fi-ease, ease);
+}
+
+.fi-hero-card--link:hover .fi-hero__cta {
+  filter: brightness(1.06);
+  transform: translateX(2px);
+}
+
+.fi-hero__skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  height: 100%;
+  min-height: 310px;
+}
+
+@media (max-width: 767px) {
+  .fi-hero-card {
+    min-height: 300px;
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .fi-hero__summary {
+    -webkit-line-clamp: 3;
+  }
+
+  .fi-hero__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-hero-card--link:hover .fi-hero__cta {
+    transform: none;
+  }
+}
