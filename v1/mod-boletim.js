@@ -60,20 +60,29 @@
       }
     }
 
+    function renderHead(updatedHtml) {
+      return (
+        '<div class="fi-boletim-head">' +
+        '<div class="fi-boletim-head__left">' +
+        '<span class="fi-boletim-head__icon">' + FI.icon("boletim", "fi-icon--boletim") + "</span>" +
+        '<h2 class="fi-title-module">Boletim Médico</h2>' +
+        "</div>" +
+        (updatedHtml || "") +
+        "</div>"
+      );
+    }
+
     function renderSkeleton() {
       slot.innerHTML =
         '<article class="fi-card fi-card--boletim fi-boletim-card" aria-label="Boletim Médico">' +
-        '<div class="fi-boletim-head">' +
-        '<div class="fi-boletim-head__left">' +
-        FI.icon("boletim", "fi-icon--boletim") +
-        '<h2 class="fi-title-module">Boletim Médico</h2>' +
-        "</div>" +
-        "</div>" +
+        renderHead("") +
+        '<div class="fi-boletim-body">' +
         '<div class="fi-skeleton" style="height:26px;width:65%;"></div>' +
-        '<div style="display:flex;flex-direction:column;gap:8px;">' +
+        '<div class="fi-boletim-skeleton-list" aria-hidden="true">' +
         '<div class="fi-skeleton" style="height:78px;"></div>' +
         '<div class="fi-skeleton" style="height:78px;"></div>' +
         '<div class="fi-skeleton" style="height:78px;"></div>' +
+        "</div>" +
         "</div>" +
         "</article>";
     }
@@ -81,15 +90,12 @@
     function renderError() {
       slot.innerHTML =
         '<article class="fi-card fi-card--boletim fi-boletim-card" aria-label="Boletim Médico">' +
-        '<div class="fi-boletim-head">' +
-        '<div class="fi-boletim-head__left">' +
-        FI.icon("boletim", "fi-icon--boletim") +
-        '<h2 class="fi-title-module">Boletim Médico</h2>' +
-        "</div>" +
-        "</div>" +
+        renderHead("") +
+        '<div class="fi-boletim-body">' +
         '<div class="fi-boletim-state">' +
         '<p class="fi-text-ui fi-text-muted">Não foi possível carregar o boletim médico agora.</p>' +
-        '<button type="button" class="fi-inset fi-inset--interactive fi-boletim-retry" data-fi-boletim-retry="true">Tentar novamente</button>' +
+        '<button type="button" class="fi-boletim-retry" data-fi-boletim-retry="true">Tentar novamente</button>' +
+        "</div>" +
         "</div>" +
         "</article>";
 
@@ -130,23 +136,21 @@
     function render() {
       var hhmm = updatedAt ? FI.utils.formatTimeBR(updatedAt) : "";
       var updatedHtml = hhmm && hhmm !== "--:--"
-        ? '<span class="fi-boletim-updated" title="' +
+        ? '<time class="fi-boletim-updated" datetime="' +
+          esc(updatedAt) +
+          '" title="' +
           esc(stale ? "Cache local" : "Horário de Brasília") + '">' +
-          esc(hhmm) + (stale ? " *" : "") + "</span>"
+          esc(hhmm) + (stale ? " *" : "") + "</time>"
         : "";
 
       if (!allItems.length) {
         slot.innerHTML =
           '<article class="fi-card fi-card--boletim fi-boletim-card" aria-label="Boletim Médico">' +
-          '<div class="fi-boletim-head">' +
-          '<div class="fi-boletim-head__left">' +
-          FI.icon("boletim", "fi-icon--boletim") +
-          '<h2 class="fi-title-module">Boletim Médico</h2>' +
-          "</div>" +
-          updatedHtml +
-          "</div>" +
+          renderHead(updatedHtml) +
+          '<div class="fi-boletim-body">' +
           '<div class="fi-boletim-state">' +
           '<p class="fi-text-ui fi-text-muted">Nenhum desfalque ou lesão registrado no momento. Os alertas médicos aparecerão aqui automaticamente.</p>' +
+          "</div>" +
           "</div>" +
           "</article>";
         return;
@@ -185,7 +189,8 @@
             return it.gravidade_medica === activeSev;
           });
 
-      var cap = expanded ? filtered.length : isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var initialCap = isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var cap = expanded ? filtered.length : initialCap;
       var visible = filtered.slice(0, cap);
 
       var bodyHtml = "";
@@ -193,12 +198,18 @@
         bodyHtml =
           '<div class="fi-boletim-state">' +
           '<p class="fi-text-ui fi-text-muted">Nenhum registro para esse nível de gravidade.</p>' +
-          '<button type="button" class="fi-inset fi-inset--interactive fi-boletim-retry" data-fi-boletim-reset="true">Ver todos</button>' +
+          '<button type="button" class="fi-boletim-retry" data-fi-boletim-reset="true">Ver todos</button>' +
           "</div>";
       } else {
         var itemsHtml = visible
           .map(function (it) {
-            var meta = SEV_META[it.gravidade_medica] || UNKNOWN_SEV;
+            var sevKey = Object.prototype.hasOwnProperty.call(SEV_META, it.gravidade_medica)
+              ? it.gravidade_medica
+              : "";
+            var meta = sevKey ? SEV_META[sevKey] : UNKNOWN_SEV;
+            var itemClass = "fi-boletim-item" + (sevKey ? " fi-boletim-item--" + sevKey : "");
+            var badgeClass = "fi-badge" + (meta.badge ? " " + esc(meta.badge) : "");
+
             var atletas = Array.isArray(it.atletas) ? it.atletas : [];
             var clubes = Array.isArray(it.clubes) ? it.clubes : [];
             var entityParts = [];
@@ -218,13 +229,14 @@
               : '<p class="fi-boletim-title">' + esc(it.titulo_pt || "") + "</p>";
 
             var prazo = it.prazo_retorno ? String(it.prazo_retorno).trim() : "";
-            var timeStr = FI.utils.formatTimeBR(it.published_at || it.created_at);
+            var timeRaw = it.published_at || it.created_at || "";
+            var timeStr = timeRaw ? FI.utils.formatTimeBR(timeRaw) : "";
 
             return (
-              '<article class="fi-boletim-item">' +
+              '<article class="' + itemClass + '">' +
               '<div class="fi-boletim-item__top">' +
               '<span class="fi-boletim-entity">' + esc(entityLabel) + "</span>" +
-              '<span class="fi-badge ' + esc(meta.badge) + '">' + esc(meta.label) + "</span>" +
+              '<span class="' + badgeClass + '">' + esc(meta.label) + "</span>" +
               "</div>" +
               titleHtml +
               '<div class="fi-boletim-meter-wrap">' +
@@ -239,7 +251,9 @@
                 : "") +
               (it.fonte ? "<span>" + esc(it.fonte) + "</span>" : "") +
               "</div>" +
-              (timeStr && timeStr !== "--:--" ? '<span class="fi-mono">' + esc(timeStr) + "</span>" : "") +
+              (timeStr && timeStr !== "--:--"
+                ? '<time class="fi-mono fi-boletim-time" datetime="' + esc(timeRaw) + '">' + esc(timeStr) + "</time>"
+                : "") +
               "</div>" +
               "</article>"
             );
@@ -249,7 +263,7 @@
         var remaining = filtered.length - visible.length;
         var moreHtml = remaining > 0
           ? '<button type="button" class="fi-boletim-more" data-fi-boletim-more="true">Mostrar mais (' + remaining + ")</button>"
-          : expanded && filtered.length > MOBILE_INITIAL_CAP && isMobileView()
+          : expanded && filtered.length > initialCap
           ? '<button type="button" class="fi-boletim-more" data-fi-boletim-more="true">Mostrar menos</button>'
           : "";
 
@@ -258,15 +272,11 @@
 
       slot.innerHTML =
         '<article class="fi-card fi-card--boletim fi-boletim-card" aria-label="Boletim Médico">' +
-        '<div class="fi-boletim-head">' +
-        '<div class="fi-boletim-head__left">' +
-        FI.icon("boletim", "fi-icon--boletim") +
-        '<h2 class="fi-title-module">Boletim Médico</h2>' +
-        "</div>" +
-        updatedHtml +
-        "</div>" +
+        renderHead(updatedHtml) +
+        '<div class="fi-boletim-body">' +
         tabsHtml +
         bodyHtml +
+        "</div>" +
         "</article>";
 
       bindEvents();
