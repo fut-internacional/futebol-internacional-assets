@@ -296,13 +296,15 @@
 }
 
 /* Destaque solido estilo globo.com (Post #2) */
-.fi-hero-side-item--solid {
+.fi-hero-side-item.fi-hero-side-item--solid {
   border-color: transparent;
+  color: var(--fi-text-inverse);
+  background-color: var(--fi-box-bg, var(--fi-hero-accent-solid, var(--fi-cat-ligas-solid)));
 }
 
-.fi-hero-side-item--solid:hover {
-  background-color: var(--fi-hero-accent-solid, var(--fi-cat-ligas-solid));
-  filter: brightness(0.95);
+.fi-hero-side-item.fi-hero-side-item--solid:hover {
+  background-color: var(--fi-box-hover-bg, var(--fi-hero-accent-solid, var(--fi-cat-ligas-solid)));
+  filter: brightness(0.96);
 }
 
 .fi-hero-side-item--solid .fi-hero-side-item__title,
@@ -415,6 +417,49 @@
   overflow: hidden;
 }
 
+/* Cards solidos coloridos (Posts #4, #5 e #6) */
+.fi-hero-sub-item.fi-hero-sub-item--solid {
+  color: var(--fi-text-inverse);
+  background-color: var(--fi-box-bg, var(--fi-hero-accent-solid, var(--fi-cat-ligas-solid)));
+  border-top-color: transparent;
+  border-left-color: transparent;
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    filter var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-hero-sub-item.fi-hero-sub-item--solid + .fi-hero-sub-item.fi-hero-sub-item--solid {
+  border-top: 1px solid var(--fi-raw-white);
+}
+
+.fi-hero-sub-item.fi-hero-sub-item--solid:hover {
+  background-color: var(--fi-box-hover-bg, var(--fi-hero-accent-solid, var(--fi-cat-ligas-solid)));
+  border-top-color: transparent;
+  filter: brightness(0.96);
+}
+
+.fi-hero-sub-item.fi-hero-sub-item--solid + .fi-hero-sub-item.fi-hero-sub-item--solid:hover {
+  border-top-color: var(--fi-raw-white);
+}
+
+.fi-hero-sub-item--solid .fi-hero-sub-item__title,
+.fi-hero-sub-item--solid:hover .fi-hero-sub-item__title {
+  color: var(--fi-text-inverse);
+}
+
+.fi-hero-sub-item--solid .fi-hero-sub-item__summary {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.fi-hero-sub-item--solid .fi-hero-meta,
+.fi-hero-sub-item--solid .fi-hero-meta__author {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.fi-hero-sub-item--solid .fi-hero-meta__sep {
+  color: rgba(255, 255, 255, 0.48);
+}
+
 .fi-hero-tag-inline {
   font-size: 0.7rem;
   font-weight: 600;
@@ -475,6 +520,16 @@
 
   .fi-hero-sub-item:hover {
     border-top-color: var(--fi-hero-accent, var(--fi-cat-ligas));
+  }
+
+  .fi-hero-sub-item.fi-hero-sub-item--solid + .fi-hero-sub-item.fi-hero-sub-item--solid {
+    border-top: 3px solid transparent;
+    border-left: 1px solid var(--fi-raw-white);
+  }
+
+  .fi-hero-sub-item.fi-hero-sub-item--solid:hover,
+  .fi-hero-sub-item.fi-hero-sub-item--solid + .fi-hero-sub-item.fi-hero-sub-item--solid:hover {
+    border-top-color: transparent;
   }
 }
 
