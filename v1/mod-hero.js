@@ -15,6 +15,52 @@
     topAccentClass: "fi-accent-top--ligas",
   };
 
+  var FALLBACK_SOLID_PALETTE = [
+    { key: "ligas", boxClass: "fi-box-solid--ligas", bg: "#15803D", hoverBg: "#057A34" },
+    { key: "mercado", boxClass: "fi-box-solid--mercado", bg: "#1D4ED8", hoverBg: "#005BB5" },
+    { key: "champions", boxClass: "fi-box-solid--champions", bg: "#6D28D9", hoverBg: "#5B21B6" },
+    { key: "bastidores", boxClass: "fi-box-solid--bastidores", bg: "#B45309", hoverBg: "#92400E" },
+    { key: "boletim", boxClass: "fi-box-solid--boletim", bg: "#C4170C", hoverBg: "#A5120A" },
+    { key: "teal", boxClass: "fi-box-solid--teal", bg: "#0F766E", hoverBg: "#115E59" },
+    { key: "laranja", boxClass: "fi-box-solid--laranja", bg: "#C2410C", hoverBg: "#9A3412" },
+    { key: "indigo", boxClass: "fi-box-solid--indigo", bg: "#4338CA", hoverBg: "#3730A3" },
+    { key: "magenta", boxClass: "fi-box-solid--magenta", bg: "#BE185D", hoverBg: "#9D174D" },
+  ];
+
+  function getSolidColors(FI, count) {
+    var n = Math.max(0, Math.floor(Number(count) || 0));
+    if (!n) return [];
+    if (FI && FI.utils && typeof FI.utils.pickSolidColors === "function") {
+      var picked = FI.utils.pickSolidColors(n, 0);
+      if (Array.isArray(picked) && picked.length >= n) return picked;
+    }
+    var pool = FALLBACK_SOLID_PALETTE.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+    var out = [];
+    for (var k = 0; k < n; k++) {
+      out.push(pool[k % pool.length]);
+    }
+    return out;
+  }
+
+  function buildSolidStyleAttr(solidColor) {
+    if (!solidColor) return "";
+    var hexRe = /^#[0-9a-f]{3,8}$/i;
+    var parts = [];
+    if (typeof solidColor.bg === "string" && hexRe.test(solidColor.bg)) {
+      parts.push("--fi-box-bg:" + solidColor.bg);
+    }
+    if (typeof solidColor.hoverBg === "string" && hexRe.test(solidColor.hoverBg)) {
+      parts.push("--fi-box-hover-bg:" + solidColor.hoverBg);
+    }
+    return parts.length ? ' style="' + parts.join(";") + ';"' : "";
+  }
+
   function stripHtml(raw) {
     if (!raw) return "";
     try {
@@ -343,23 +389,27 @@
       );
     }
 
-    function renderSideCard(post, isSolid) {
+    function renderSideCard(post, isSolid, solidColor) {
       var ed = getEditoria(post);
       var badgeText = post.primaryLabel || ed.label;
       var badgeHtml = isSolid
         ? '<span class="fi-hero-badge-solid">' + esc(badgeText) + "</span>"
         : '<span class="fi-kicker ' + esc(ed.kickerClass) + '">' + esc(badgeText) + "</span>";
+      var boxClass = (solidColor && solidColor.boxClass) || ed.boxClass;
+      var styleAttr = isSolid ? buildSolidStyleAttr(solidColor) : "";
       var cls =
         "fi-hero-side-item fi-hero-accent--" +
         esc(ed.key) +
-        (isSolid ? " fi-hero-side-item--solid fi-box-solid " + esc(ed.boxClass) : "");
+        (isSolid ? " fi-hero-side-item--solid fi-box-solid " + esc(boxClass) : "");
 
       return (
         '<a class="' +
         cls +
         '" href="' +
         esc(post.url) +
-        '">' +
+        '"' +
+        styleAttr +
+        ">" +
         '<div class="fi-hero-side-item__body">' +
         '<div class="fi-hero-side-item__head">' +
         badgeHtml +
@@ -376,23 +426,32 @@
       );
     }
 
-    function renderSubCard(post) {
+    function renderSubCard(post, solidColor) {
       var ed = getEditoria(post);
       var badgeText = post.primaryLabel || ed.label;
+      var isSolid = Boolean(solidColor);
+      var boxClass = (solidColor && solidColor.boxClass) || ed.boxClass;
+      var styleAttr = isSolid ? buildSolidStyleAttr(solidColor) : "";
+      var cls =
+        "fi-hero-sub-item fi-hero-accent--" +
+        esc(ed.key) +
+        (isSolid ? " fi-hero-sub-item--solid fi-box-solid " + esc(boxClass) : "");
+      var badgeHtml = isSolid
+        ? '<span class="fi-hero-badge-solid">' + esc(badgeText) + "</span>"
+        : '<span class="fi-kicker ' + esc(ed.kickerClass) + '">' + esc(badgeText) + "</span>";
 
       return (
-        '<a class="fi-hero-sub-item fi-hero-accent--' +
-        esc(ed.key) +
+        '<a class="' +
+        cls +
         '" href="' +
         esc(post.url) +
-        '">' +
+        '"' +
+        styleAttr +
+        ">" +
         '<div class="fi-hero-sub-item__body">' +
         '<div class="fi-hero-sub-item__head">' +
-        '<span class="fi-kicker ' +
-        esc(ed.kickerClass) +
-        '">' +
-        esc(badgeText) +
-        "</span></div>" +
+        badgeHtml +
+        "</div>" +
         '<h2 class="fi-hero-sub-item__title">' +
         esc(post.title) +
         "</h2>" +
@@ -411,6 +470,11 @@
       var side = topPosts.slice(1, 3);
       var sub = topPosts.slice(3, 6);
 
+      var solidCount = (side.length ? 1 : 0) + sub.length;
+      var solidColors = getSolidColors(FI, solidCount);
+      var sideSolidColor = side.length ? solidColors[0] : null;
+      var subStartIdx = side.length ? 1 : 0;
+
       var barMeta =
         topPosts.length +
         (topPosts.length === 1 ? " notícia recente" : " notícias recentes");
@@ -425,7 +489,7 @@
           '">' +
           side
             .map(function (p, idx) {
-              return renderSideCard(p, idx === 0);
+              return renderSideCard(p, idx === 0, idx === 0 ? sideSolidColor : null);
             })
             .join("") +
           "</div>"
@@ -435,7 +499,11 @@
         ? '<div class="fi-hero-sub fi-hero-sub--' +
           sub.length +
           '">' +
-          sub.map(renderSubCard).join("") +
+          sub
+            .map(function (p, idx) {
+              return renderSubCard(p, solidColors[subStartIdx + idx]);
+            })
+            .join("") +
           "</div>"
         : "";
 
