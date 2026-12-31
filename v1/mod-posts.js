@@ -3,6 +3,19 @@
 
   if (!global.FI || typeof global.FI.register !== "function") return;
 
+  var HERO_OFFSET = 6;
+  var MAX_ULTIMAS = 9;
+  var FEED_MAX_RESULTS = 50;
+
+  var DEFAULT_EDITORIA = {
+    key: "ligas",
+    label: "Ligas",
+    kickerClass: "fi-kicker--ligas",
+    badgeClass: "fi-badge--ligas",
+    boxClass: "fi-box-solid--ligas",
+    topAccentClass: "fi-accent-top--ligas",
+  };
+
   function stripHtml(raw) {
     if (!raw) return "";
     try {
@@ -19,6 +32,36 @@
     var lastSpace = cut.lastIndexOf(" ");
     if (lastSpace > maxLen * 0.65) cut = cut.slice(0, lastSpace);
     return cut.replace(/[.,;:\-–—]+$/, "") + "…";
+  }
+
+  function resolveEditoria(labels, title, FI) {
+    if (typeof FI.utils.getEditoriaMeta !== "function") return DEFAULT_EDITORIA;
+    var list = Array.isArray(labels) ? labels : [];
+    if (!list.length) return FI.utils.getEditoriaMeta(title || "");
+    var first = FI.utils.getEditoriaMeta(list[0]);
+    if (first && first.key !== "ligas") return first;
+    for (var i = 1; i < list.length; i++) {
+      var candidate = FI.utils.getEditoriaMeta(list[i]);
+      if (candidate && candidate.key !== "ligas") return candidate;
+    }
+    return first || DEFAULT_EDITORIA;
+  }
+
+  function mapEditoriaToTipo(editoriaKey, labels, FI) {
+    if (editoriaKey === "mercado") return "mercado";
+    if (editoriaKey === "boletim") return "lesao";
+    if (editoriaKey === "champions") return "champions";
+    if (editoriaKey === "bastidores") return "bastidores";
+    var norm = FI.utils.normalizeText;
+    if (Array.isArray(labels)) {
+      for (var i = 0; i < labels.length; i++) {
+        var n = norm(labels[i]);
+        if (n.indexOf("pos-jogo") !== -1 || n.indexOf("pos jogo") !== -1) {
+          return "pos-jogo";
+        }
+      }
+    }
+    return "outro";
   }
 
   function normalizeFallbackFeed(json, FI) {
@@ -55,20 +98,19 @@
             })
             .filter(Boolean)
         : [];
-      var author =
-        e.author && e.author[0] && e.author[0].name && e.author[0].name.$t
-          ? String(e.author[0].name.$t).trim()
-          : "Redação";
+      var published = (e.published && e.published.$t) || (e.updated && e.updated.$t) || null;
+      var editoria = resolveEditoria(labels, title, FI);
 
       posts.push({
         id: (e.id && e.id.$t) || altUrl,
         title: title,
         url: altUrl,
-        summary: truncate(stripHtml(rawSummary), 150),
+        summary: truncate(stripHtml(rawSummary), 210),
         labels: labels,
         primaryLabel: labels.length ? labels[0] : "",
-        author: author,
-        published: (e.published && e.published.$t) || (e.updated && e.updated.$t) || null,
+        editoria: editoria,
+        author: "Redação",
+        published: published,
       });
     }
 
@@ -80,10 +122,10 @@
           r: p.summary,
           f: "Redação",
           u: p.url,
-          l: p.primaryLabel,
+          l: p.primaryLabel || p.editoria.label,
           c: p.labels,
           a: [],
-          tp: "outro",
+          tp: mapEditoriaToTipo(p.editoria.key, p.labels, FI),
           dt: p.published,
           internal: true,
         };
@@ -98,7 +140,7 @@
       return FI._fetchHomePosts(force);
     }
     if (!force && FI.__homeFeedPromise) return FI.__homeFeedPromise;
-    var p = fetch("/feeds/posts/summary?alt=json&max-results=10", {
+    var p = fetch("/feeds/posts/summary?alt=json&max-results=" + FEED_MAX_RESULTS, {
       method: "GET",
       credentials: "same-origin",
       headers: { Accept: "application/json" },
@@ -118,6 +160,19 @@
     return p;
   }
 
+  function hideSlot(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.style.display = "none";
+    el.innerHTML = "";
+  }
+
+  function showSlot(el) {
+    if (!el) return;
+    el.hidden = false;
+    el.style.display = "";
+  }
+
   function initPosts(ctx) {
     var FI = ctx.FI;
     var destaquesSlot = document.getElementById("fi-slot-destaques");
@@ -126,58 +181,77 @@
 
     var esc = FI.utils.escapeHtml;
 
+    function getEditoria(post) {
+      if (post && post.editoria && post.editoria.key) return post.editoria;
+      return resolveEditoria(post && post.labels, post && post.title, FI);
+    }
+
     function buildCardHtml(post, indexNum, isDestaque) {
+      var ed = getEditoria(post);
       var dateStr = FI.utils.formatDateTimeBR(post.published);
       var relStr = FI.utils.relativeTimeBR(post.published);
       var summary = truncate(post.summary || "", isDestaque ? 150 : 128);
-      var badge = post.primaryLabel
-        ? '<span class="fi-badge' + (isDestaque ? " fi-badge--fechado" : "") + '">' + esc(post.primaryLabel) + "</span>"
-        : '<span class="fi-badge">Redação</span>';
+      var labelText = post.primaryLabel || ed.label;
+      var badgeHtml = isDestaque
+        ? '<span class="fi-badge ' + esc(ed.badgeClass) + '">' + esc(labelText) + "</span>"
+        : '<span class="fi-kicker ' + esc(ed.kickerClass) + '">' + esc(labelText) + "</span>";
 
       var topRight = isDestaque
         ? '<span class="fi-post-card__rank">' + String(indexNum).padStart(2, "0") + "</span>"
         : relStr
-        ? '<span class="fi-mono" style="font-size:0.7rem;color:var(--fi-text-muted);">' + esc(relStr) + "</span>"
+        ? '<time class="fi-post-card__time" datetime="' + esc(post.published || "") + '">' + esc(relStr) + "</time>"
         : "";
 
+      var metaHtml =
+        '<span class="fi-post-card__author">Por ' +
+        esc(post.author || "Redação") +
+        "</span>" +
+        (dateStr
+          ? '<span class="fi-post-card__sep" aria-hidden="true">·</span>' +
+            '<time class="fi-mono" datetime="' +
+            esc(post.published || "") +
+            '">' +
+            esc(dateStr) +
+            "</time>"
+          : "");
+
       return (
-        '<a class="fi-post-card' + (isDestaque ? " fi-post-card--destaque" : "") + '" href="' + esc(post.url) + '">' +
+        '<a class="fi-post-card fi-post-accent--' +
+        esc(ed.key) +
+        (isDestaque ? " fi-post-card--destaque" : "") +
+        '" href="' +
+        esc(post.url) +
+        '">' +
         '<div class="fi-post-card__top">' +
-        badge +
+        badgeHtml +
         topRight +
         "</div>" +
         '<div class="fi-post-card__body">' +
-        '<h3 class="fi-post-card__title">' + esc(post.title) + "</h3>" +
+        '<h3 class="fi-post-card__title">' +
+        esc(post.title) +
+        "</h3>" +
         (summary ? '<p class="fi-post-card__summary">' + esc(summary) + "</p>" : "") +
         "</div>" +
         '<div class="fi-post-card__foot">' +
-        '<span class="fi-mono">' + esc(dateStr || post.author) + "</span>" +
+        '<div class="fi-post-card__meta">' +
+        metaHtml +
+        "</div>" +
         FI.icon("arrow-right", "fi-post-card__arrow") +
         "</div></a>"
       );
     }
 
     function renderSkeletons() {
-      if (destaquesSlot) {
-        destaquesSlot.hidden = false;
-        destaquesSlot.innerHTML =
-          '<section class="fi-posts-section" aria-label="Destaques da Redação">' +
-          '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Destaques da Redação</h2></div>' +
-          '<div class="fi-posts-grid">' +
-          '<div class="fi-skeleton" style="height:190px;border-radius:20px;"></div>' +
-          '<div class="fi-skeleton" style="height:190px;border-radius:20px;"></div>' +
-          '<div class="fi-skeleton" style="height:190px;border-radius:20px;"></div>' +
-          "</div></section>";
-      }
+      hideSlot(destaquesSlot);
       if (ultimasSlot) {
-        ultimasSlot.hidden = false;
+        showSlot(ultimasSlot);
         ultimasSlot.innerHTML =
-          '<section class="fi-posts-section" aria-label="Últimas Matérias">' +
-          '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Últimas Matérias</h2></div>' +
+          '<section class="fi-posts-section" aria-label="Mais da Redação">' +
+          '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Mais da Redação</h2></div>' +
           '<div class="fi-posts-grid">' +
-          '<div class="fi-skeleton" style="height:170px;border-radius:20px;"></div>' +
-          '<div class="fi-skeleton" style="height:170px;border-radius:20px;"></div>' +
-          '<div class="fi-skeleton" style="height:170px;border-radius:20px;"></div>' +
+          '<div class="fi-skeleton fi-posts-skeleton-card"></div>' +
+          '<div class="fi-skeleton fi-posts-skeleton-card"></div>' +
+          '<div class="fi-skeleton fi-posts-skeleton-card"></div>' +
           "</div></section>";
       }
     }
@@ -186,33 +260,13 @@
       var posts = data && Array.isArray(data.posts) ? data.posts : [];
       var total = Number(data && data.total) || posts.length;
 
-      var destaques = posts.slice(1, 4); // Posts #2, #3 e #4
-      var ultimas = posts.slice(4, 10);  // Posts #5 a #10
+      hideSlot(destaquesSlot);
 
-      if (destaquesSlot) {
-        if (destaques.length) {
-          destaquesSlot.hidden = false;
-          destaquesSlot.innerHTML =
-            '<section class="fi-posts-section" aria-label="Destaques da Redação">' +
-            '<div class="fi-posts-header">' +
-            '<h2 class="fi-posts-header__title">Destaques da Redação</h2>' +
-            "</div>" +
-            '<div class="fi-posts-grid">' +
-            destaques
-              .map(function (p, i) {
-                return buildCardHtml(p, i + 2, true);
-              })
-              .join("") +
-            "</div></section>";
-        } else {
-          destaquesSlot.hidden = true;
-          destaquesSlot.innerHTML = "";
-        }
-      }
+      var ultimas = posts.slice(HERO_OFFSET, HERO_OFFSET + MAX_ULTIMAS);
 
       if (ultimasSlot) {
         var verArquivoHtml =
-          total > 10
+          total > HERO_OFFSET + ultimas.length
             ? '<a class="fi-posts-header__link" href="' +
               esc(ctx.config.blogUrl + "/search") +
               '">Ver arquivo ' +
@@ -221,47 +275,43 @@
             : "";
 
         if (ultimas.length) {
-          ultimasSlot.hidden = false;
+          showSlot(ultimasSlot);
           ultimasSlot.innerHTML =
-            '<section class="fi-posts-section" aria-label="Últimas Matérias">' +
+            '<section class="fi-posts-section" aria-label="Mais da Redação">' +
             '<div class="fi-posts-header">' +
-            '<h2 class="fi-posts-header__title">Últimas Matérias</h2>' +
+            '<h2 class="fi-posts-header__title">Mais da Redação</h2>' +
             verArquivoHtml +
             "</div>" +
             '<div class="fi-posts-grid">' +
             ultimas
               .map(function (p, i) {
-                return buildCardHtml(p, i + 5, false);
+                return buildCardHtml(p, HERO_OFFSET + i + 1, false);
               })
               .join("") +
             "</div></section>";
         } else if (posts.length === 0) {
-          ultimasSlot.hidden = false;
+          showSlot(ultimasSlot);
           ultimasSlot.innerHTML =
-            '<section class="fi-posts-section" aria-label="Últimas Matérias">' +
-            '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Últimas Matérias</h2></div>' +
+            '<section class="fi-posts-section" aria-label="Mais da Redação">' +
+            '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Mais da Redação</h2></div>' +
             '<div class="fi-posts-empty">As matérias publicadas pela redação aparecerão nesta grade conforme você aprovar e publicar as pautas no Blogger.</div>' +
             "</section>";
         } else {
-          ultimasSlot.hidden = true;
-          ultimasSlot.innerHTML = "";
+          hideSlot(ultimasSlot);
         }
       }
     }
 
     function renderError() {
-      if (destaquesSlot) {
-        destaquesSlot.hidden = true;
-        destaquesSlot.innerHTML = "";
-      }
+      hideSlot(destaquesSlot);
       if (ultimasSlot) {
-        ultimasSlot.hidden = false;
+        showSlot(ultimasSlot);
         ultimasSlot.innerHTML =
-          '<section class="fi-posts-section" aria-label="Últimas Matérias">' +
-          '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Últimas Matérias</h2></div>' +
-          '<div class="fi-posts-empty" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">' +
+          '<section class="fi-posts-section" aria-label="Mais da Redação">' +
+          '<div class="fi-posts-header"><h2 class="fi-posts-header__title">Mais da Redação</h2></div>' +
+          '<div class="fi-posts-empty fi-posts-empty--error">' +
           "<span>Não foi possível carregar as matérias recentes agora.</span>" +
-          '<button type="button" class="fi-inset fi-inset--interactive" data-fi-posts-retry="true" style="padding:7px 14px;color:var(--fi-text-primary);font-size:0.8rem;cursor:pointer;">Tentar novamente</button>' +
+          '<button type="button" class="fi-posts-retry" data-fi-posts-retry="true">Tentar novamente</button>' +
           "</div></section>";
 
         var retry = ultimasSlot.querySelector("[data-fi-posts-retry]");
