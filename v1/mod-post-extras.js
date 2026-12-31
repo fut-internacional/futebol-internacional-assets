@@ -132,7 +132,7 @@
     if (breadcrumbSlot) {
       var labelCrumb = primaryLabel && primaryLabelUrl
         ? '<li class="fi-breadcrumb__item">' +
-          '<span aria-hidden="true">/</span>' +
+          '<span class="fi-breadcrumb__sep" aria-hidden="true">/</span>' +
           '<a class="fi-breadcrumb__link" href="' + esc(primaryLabelUrl) + '">' + esc(primaryLabel) + "</a>" +
           "</li>"
         : "";
@@ -145,7 +145,7 @@
         "</li>" +
         labelCrumb +
         '<li class="fi-breadcrumb__item">' +
-        '<span aria-hidden="true">/</span>' +
+        '<span class="fi-breadcrumb__sep" aria-hidden="true">/</span>' +
         '<span class="fi-breadcrumb__current" aria-current="page">' + esc(postTitle) + "</span>" +
         "</li></ol></nav>";
     }
@@ -223,26 +223,30 @@
         '<div class="fi-related-head">' +
         '<h2 class="fi-related-title">' + esc(heading) + "</h2>" +
         (primaryLabel && primaryLabelUrl
-          ? '<a class="fi-posts-header__link" href="' + esc(primaryLabelUrl) + '" style="font-size:0.78rem;color:var(--fi-text-secondary);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">Ver mais ' +
+          ? '<a class="fi-posts-header__link fi-related-more-link" href="' + esc(primaryLabelUrl) + '">Ver mais ' +
             FI.icon("arrow-right", "fi-icon--badge") + "</a>"
           : "") +
         "</div>" +
+        '<div class="fi-related-body">' +
         '<div class="fi-related-grid">' +
         items
           .map(function (it) {
-            var dt = FI.utils.formatDateTimeBR(it.published);
+            var pubRaw = it.published || "";
+            var dt = pubRaw ? FI.utils.formatDateTimeBR(pubRaw) : "";
             return (
               '<a class="fi-related-card" href="' + esc(it.url) + '">' +
               (it.label ? '<span class="fi-badge">' + esc(it.label) + "</span>" : "") +
               '<p class="fi-related-card__title">' + esc(it.title) + "</p>" +
               '<div class="fi-related-card__foot">' +
-              '<span class="fi-mono">' + esc(dt) + "</span>" +
-              FI.icon("arrow-right", "fi-icon--badge") +
+              (dt
+                ? '<time class="fi-mono fi-related-card__date" datetime="' + esc(pubRaw) + '">' + esc(dt) + "</time>"
+                : "<span></span>") +
+              FI.icon("arrow-right", "fi-icon--badge fi-related-card__arrow") +
               "</div></a>"
             );
           })
           .join("") +
-        "</div></section>";
+        "</div></div></section>";
     }
 
     var primaryPromise = primaryLabel
