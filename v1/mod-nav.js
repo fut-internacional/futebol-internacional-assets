@@ -4,12 +4,12 @@
   if (!global.FI || typeof global.FI.register !== "function") return;
 
   var NAV_ITEMS = [
-    { id: "hero", label: "Início", short: "Início", icon: "home", target: "#fi-slot-hero" },
-    { id: "giro", label: "Giro em 1 Minuto", short: "Giro", icon: "giro", target: "#fi-slot-giro" },
-    { id: "mercado", label: "Termômetro do Mercado", short: "Mercado", icon: "mercado", target: "#fi-slot-mercado" },
-    { id: "boletim", label: "Boletim Médico", short: "Boletim", icon: "boletim", target: "#fi-slot-boletim", mobile: false },
-    { id: "timeline", label: "Linha do Tempo", short: "Tempo", icon: "timeline", target: "#fi-slot-timeline" },
-    { id: "radar", label: "Radar em Alta", short: "Radar", icon: "radar", target: "#fi-slot-radar" },
+    { id: "hero", label: "Início", short: "Início", icon: "home", target: "#fi-slot-hero", cat: "ligas" },
+    { id: "giro", label: "Giro em 1 Minuto", short: "Giro", icon: "giro", target: "#fi-slot-giro", cat: "bastidores" },
+    { id: "mercado", label: "Termômetro do Mercado", short: "Mercado", icon: "mercado", target: "#fi-slot-mercado", cat: "mercado" },
+    { id: "boletim", label: "Boletim Médico", short: "Boletim", icon: "boletim", target: "#fi-slot-boletim", cat: "boletim" },
+    { id: "timeline", label: "Linha do Tempo", short: "Tempo", icon: "timeline", target: "#fi-slot-timeline", cat: "ligas" },
+    { id: "radar", label: "Radar em Alta", short: "Radar", icon: "radar", target: "#fi-slot-radar", cat: "champions" },
   ];
 
   function isApplePlatform() {
@@ -27,70 +27,76 @@
     return blogUrl + "/" + item.target;
   }
 
+  function findInitialActiveId(isHome) {
+    if (!isHome) return "";
+    var hash = (global.location && global.location.hash) || "";
+    if (hash) {
+      for (var i = 0; i < NAV_ITEMS.length; i++) {
+        if (NAV_ITEMS[i].target === hash) return NAV_ITEMS[i].id;
+      }
+    }
+    return NAV_ITEMS[0].id;
+  }
+
   function initNav(ctx) {
     var FI = ctx.FI;
     var isHome = ctx.pageType === "home";
     var blogUrl = ctx.config.blogUrl;
     var esc = FI.utils.escapeHtml;
     var shortcutLabel = isApplePlatform() ? "⌘K" : "Ctrl K";
+    var initialActiveId = findInitialActiveId(isHome);
 
     var railEl = document.getElementById("fi-nav-rail");
     var topbarEl = document.getElementById("fi-topbar");
     var mobileEl = document.getElementById("fi-nav-mobile");
 
-    /* 1) Rail vertical fino (desktop) */
+    /* Rail lateral removido no layout horizontal claro */
     if (railEl) {
-      var railLinksHtml = NAV_ITEMS.map(function (item, idx) {
-        var active = isHome && idx === 0;
+      railEl.innerHTML = "";
+    }
+
+    /* 1) Topbar horizontal editorial (desktop e mobile) */
+    if (topbarEl) {
+      topbarEl.classList.remove("fi-overlay-surface");
+      var countInitial = FI.state.activityCount;
+      var pillText = formatActivityText(countInitial);
+
+      var desktopLinksHtml = NAV_ITEMS.map(function (item) {
+        var active = isHome && item.id === initialActiveId;
+        var catClass = "fi-topnav__link--" + esc(item.cat || "ligas");
         return (
-          '<a class="fi-rail__btn' +
+          '<a class="fi-topnav__link ' +
+          catClass +
           (active ? " is-active" : "") +
           '" href="' +
           esc(resolveHref(item, isHome, blogUrl)) +
           '" data-fi-nav="' +
           esc(item.id) +
-          '" data-tooltip="' +
+          '" data-fi-cat="' +
+          esc(item.cat || "ligas") +
+          '" title="' +
           esc(item.label) +
           '" aria-label="' +
           esc(item.label) +
           '"' +
           (active ? ' aria-current="true"' : "") +
           ">" +
-          FI.icon(item.icon, "fi-icon--nav") +
+          esc(item.short) +
           "</a>"
         );
       }).join("");
 
-      railEl.innerHTML =
-        '<a class="fi-rail__brand" href="' +
-        esc(isHome ? "#fi-slot-hero" : blogUrl + "/") +
-        '" aria-label="Futebol Internacional — Início">FI</a>' +
-        '<nav class="fi-rail__list" aria-label="Seções principais">' +
-        railLinksHtml +
-        "</nav>" +
-        '<div class="fi-rail__footer">' +
-        '<button type="button" class="fi-rail__btn" data-fi-open-search="true" data-tooltip="Buscar (' +
-        esc(shortcutLabel) +
-        ')" aria-label="Abrir busca (' +
-        esc(shortcutLabel) +
-        ')">' +
-        FI.icon("search", "fi-icon--nav") +
-        "</button></div>";
-    }
-
-    /* 2) Topbar flutuante */
-    if (topbarEl) {
-      topbarEl.classList.add("fi-overlay-surface");
-      var countInitial = FI.state.activityCount;
-      var pillText = formatActivityText(countInitial);
-
       topbarEl.innerHTML =
+        '<div class="fi-topbar__inner">' +
         '<a class="fi-topbar__brand" href="' +
         esc(blogUrl + "/") +
         '" aria-label="Futebol Internacional — Página inicial">' +
-        '<span class="fi-live-dot" aria-hidden="true"></span>' +
+        '<span class="fi-topbar__mark" aria-hidden="true">FI</span>' +
         '<span class="fi-topbar__title">Futebol Internacional</span>' +
         "</a>" +
+        '<nav class="fi-topbar__nav" aria-label="Seções principais">' +
+        desktopLinksHtml +
+        "</nav>" +
         '<div class="fi-topbar__actions">' +
         '<span id="fi-activity-pill" class="fi-activity-pill' +
         (Number.isFinite(countInitial) && countInitial > 0 ? " is-live" : "") +
@@ -104,49 +110,50 @@
         '<span class="fi-search-trigger__label">Buscar</span>' +
         '<span class="fi-kbd">' +
         esc(shortcutLabel) +
-        "</span></button></div>";
+        "</span></button></div></div>";
     }
 
-    /* 3) Barra inferior fixa (mobile — 5 itens) */
+    /* 2) Faixa horizontal rolavel de editorias (mobile) */
     if (mobileEl) {
-      var mobItems = NAV_ITEMS.filter(function (item) {
-        return item.mobile !== false;
-      });
-      mobileEl.innerHTML = mobItems
-        .map(function (item, idx) {
-          var active = isHome && idx === 0;
-          return (
-            '<a class="fi-mob-nav__btn' +
-            (active ? " is-active" : "") +
-            '" href="' +
-            esc(resolveHref(item, isHome, blogUrl)) +
-            '" data-fi-nav="' +
-            esc(item.id) +
-            '" aria-label="' +
-            esc(item.label) +
-            '"' +
-            (active ? ' aria-current="true"' : "") +
-            ">" +
-            FI.icon(item.icon, "fi-icon--nav") +
-            "<span>" +
-            esc(item.short) +
-            "</span></a>"
-          );
-        })
-        .join("");
+      mobileEl.innerHTML = NAV_ITEMS.map(function (item) {
+        var active = isHome && item.id === initialActiveId;
+        var catClass = "fi-mob-nav__btn--" + esc(item.cat || "ligas");
+        return (
+          '<a class="fi-mob-nav__btn ' +
+          catClass +
+          (active ? " is-active" : "") +
+          '" href="' +
+          esc(resolveHref(item, isHome, blogUrl)) +
+          '" data-fi-nav="' +
+          esc(item.id) +
+          '" data-fi-cat="' +
+          esc(item.cat || "ligas") +
+          '" aria-label="' +
+          esc(item.label) +
+          '"' +
+          (active ? ' aria-current="true"' : "") +
+          ">" +
+          FI.icon(item.icon, "fi-icon--badge") +
+          "<span>" +
+          esc(item.short) +
+          "</span></a>"
+        );
+      }).join("");
     }
 
     /* ---------------- Helpers de estado ---------------- */
 
     function formatActivityText(count) {
+      var dot = '<span class="fi-live-dot" aria-hidden="true"></span>';
       if (Number.isFinite(count) && count > 0) {
         return (
+          dot +
           "<span>" +
           count +
           '</span><span class="fi-activity-pill__text-full">&nbsp;hoje</span>'
         );
       }
-      return "<span>Ao vivo</span>";
+      return dot + "<span>Ao vivo</span>";
     }
 
     function updateActivityPill(payload) {
@@ -165,6 +172,13 @@
       }
     }
 
+    function centerMobileItem(link) {
+      if (!mobileEl || !link || mobileEl.scrollWidth <= mobileEl.clientWidth) return;
+      var targetLeft = link.offsetLeft - (mobileEl.clientWidth - link.offsetWidth) / 2;
+      if (targetLeft < 0) targetLeft = 0;
+      mobileEl.scrollLeft = targetLeft;
+    }
+
     function setActiveNav(id) {
       var links = document.querySelectorAll("[data-fi-nav]");
       for (var i = 0; i < links.length; i++) {
@@ -173,6 +187,9 @@
         if (match) {
           link.classList.add("is-active");
           link.setAttribute("aria-current", "true");
+          if (mobileEl && mobileEl.contains(link)) {
+            centerMobileItem(link);
+          }
         } else {
           link.classList.remove("is-active");
           link.removeAttribute("aria-current");
