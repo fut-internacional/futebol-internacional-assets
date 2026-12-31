@@ -1112,8 +1112,16 @@ body {
   }
 }
 
-/* Paginas institucionais e de contato (leitura limpa 1 coluna) */
-#fi-page-shell,
+/* Paginas institucionais e de contato (leitura limpa 1 coluna, sem sidebar) */
+body[data-fi-page="page"] #fi-post-sidebar,
+body[data-fi-page="page"] #fi-nav-rail {
+  display: none !important;
+}
+
+body[data-fi-page="page"] .fi-post-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 #fi-label-shell {
   width: 100%;
   max-width: 920px;
@@ -1121,6 +1129,268 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--fi-space-5);
+}
+
+#fi-page-shell {
+  width: 100%;
+  max-width: 896px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-5);
+}
+
+#fi-page-shell.fi-page-shell--narrow {
+  max-width: 672px;
+}
+
+#fi-page-shell.fi-page-shell--medium {
+  max-width: 768px;
+}
+
+#fi-page-shell.fi-page-shell--wide {
+  max-width: 896px;
+}
+
+.fi-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--fi-font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fi-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-page-back:hover {
+  color: var(--fi-text-primary);
+}
+
+.fi-page-card {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--fi-space-6);
+  background-color: var(--fi-surface-card-solid);
+  border: 1px solid var(--fi-border-default);
+  border-top: 3px solid var(--fi-cat-ligas);
+  border-radius: var(--fi-radius-card-lg);
+  box-shadow: none;
+}
+
+.fi-page-card--narrow {
+  max-width: 672px;
+}
+
+.fi-page-card--medium {
+  max-width: 768px;
+}
+
+.fi-page-card--wide {
+  max-width: 896px;
+}
+
+@media (min-width: 768px) {
+  .fi-page-card {
+    padding: var(--fi-space-8);
+  }
+}
+
+.fi-page-title {
+  margin: 0 0 var(--fi-space-5);
+  padding-bottom: var(--fi-space-4);
+  border-bottom: 1px solid var(--fi-border-divider);
+  font-family: var(--fi-font-display);
+  font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--fi-text-primary);
+}
+
+.fi-page-card--compact-title .fi-page-title {
+  margin-bottom: var(--fi-space-2);
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.fi-page-subtitle {
+  margin: 0 0 var(--fi-space-6);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--fi-text-muted);
+}
+
+.fi-page-updated {
+  margin: 0 0 var(--fi-space-4);
+  font-size: 0.8125rem;
+  color: var(--fi-text-muted);
+}
+
+.fi-page-body,
+.fi-page-card .post-body {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--fi-text-article);
+}
+
+@media (min-width: 768px) {
+  .fi-page-body,
+  .fi-page-card .post-body {
+    font-size: 1rem;
+  }
+}
+
+.fi-page-body > :first-child,
+.fi-page-card .post-body > :first-child {
+  margin-top: 0;
+}
+
+.fi-page-body > :last-child,
+.fi-page-card .post-body > :last-child {
+  margin-bottom: 0;
+}
+
+.fi-page-body p,
+.fi-page-card .post-body p {
+  margin: 0 0 var(--fi-space-4);
+}
+
+.fi-page-body h2,
+.fi-page-body h3,
+.fi-page-card .post-body h2,
+.fi-page-card .post-body h3 {
+  margin: var(--fi-space-6) 0 var(--fi-space-2);
+  font-family: var(--fi-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--fi-text-primary);
+}
+
+.fi-page-body ul,
+.fi-page-body ol,
+.fi-page-card .post-body ul,
+.fi-page-card .post-body ol {
+  margin: 0 0 var(--fi-space-4);
+  padding-left: 1.35rem;
+  color: var(--fi-text-secondary);
+}
+
+.fi-page-body li,
+.fi-page-card .post-body li {
+  margin-bottom: var(--fi-space-2);
+}
+
+.fi-page-body strong,
+.fi-page-card .post-body strong {
+  color: var(--fi-text-primary);
+  font-weight: 600;
+}
+
+.fi-page-body a,
+.fi-page-card .post-body a {
+  color: var(--fi-cat-ligas-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--fi-raw-green-200);
+}
+
+.fi-page-body a:hover,
+.fi-page-card .post-body a:hover {
+  text-decoration-color: var(--fi-cat-ligas-text);
+}
+
+.fi-page-body code,
+.fi-page-card .post-body code {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--fi-font-mono);
+  font-size: 0.85em;
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+}
+
+.fi-page-contact-slot {
+  margin-top: var(--fi-space-5);
+}
+
+.fi-page-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-4);
+  margin-top: var(--fi-space-4);
+}
+
+.fi-page-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fi-page-form-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fi-text-secondary);
+}
+
+.fi-page-form-input,
+.fi-page-form-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--fi-radius-inner);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-secondary);
+  color: var(--fi-text-primary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  outline: none;
+  transition:
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-page-form-input:focus,
+.fi-page-form-textarea:focus {
+  border-color: var(--fi-accent-blue);
+  background-color: var(--fi-raw-white);
+}
+
+.fi-page-form-textarea {
+  min-height: 132px;
+  resize: none;
+}
+
+.fi-page-form-submit {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--fi-radius-inner);
+  background-color: var(--fi-cat-ligas-solid);
+  color: var(--fi-text-inverse);
+  font-family: var(--fi-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-page-form-submit:hover {
+  background-color: var(--fi-raw-green-800);
 }
 
 /* --------------------------------------------------------------------------
@@ -1210,6 +1480,89 @@ body {
   color: var(--fi-text-muted);
 }
 
+.fi-footer-wrap {
+  width: 100%;
+  max-width: var(--fi-container-max);
+  margin: 0 auto;
+  padding: var(--fi-space-8) var(--fi-space-4) var(--fi-space-5);
+}
+
+.fi-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fi-space-8);
+}
+
+@media (min-width: 768px) {
+  .fi-footer-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--fi-space-8);
+  }
+}
+
+.fi-footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fi-space-2);
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.fi-footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-2);
+  margin-bottom: var(--fi-space-2);
+}
+
+.fi-footer-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--fi-radius-inner);
+  background-color: var(--fi-cat-ligas-solid);
+  color: var(--fi-text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fi-font-display);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.fi-footer-desc {
+  margin: 0 0 var(--fi-space-2);
+  max-width: 34ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--fi-text-muted);
+}
+
+.fi-footer-heading {
+  margin: 0 0 var(--fi-space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--fi-text-primary);
+}
+
+.fi-footer-bottom {
+  margin-top: var(--fi-space-8);
+  padding-top: var(--fi-space-4);
+  border-top: 1px solid var(--fi-border-default);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fi-space-2) var(--fi-space-4);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--fi-text-muted);
+  text-align: center;
+}
+
 .fi-footer-inner {
   width: 100%;
   max-width: var(--fi-container-max);
@@ -1264,6 +1617,10 @@ body {
 }
 
 @media (max-width: 767px) {
+  .fi-footer-wrap {
+    padding: var(--fi-space-6) var(--fi-space-3) var(--fi-space-5);
+  }
+
   .fi-footer-inner {
     padding: var(--fi-space-5) var(--fi-space-3);
     gap: var(--fi-space-2) var(--fi-space-3);
