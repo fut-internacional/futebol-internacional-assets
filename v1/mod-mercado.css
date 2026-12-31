@@ -1,17 +1,27 @@
-.fi-mercado-card {
+.fi-card.fi-mercado-card {
   container-type: inline-size;
   container-name: fi-mercado;
   display: flex;
   flex-direction: column;
-  gap: var(--fi-space-3);
+  gap: 0;
   height: 100%;
+  padding: 0;
+  background-color: var(--fi-surface-card-solid);
+  border: 1px solid var(--fi-border-default);
+  border-top: 3px solid var(--fi-cat-mercado);
+  border-radius: var(--fi-radius-card-lg);
+  overflow: hidden;
+  box-shadow: none;
 }
 
 .fi-mercado-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--fi-space-2);
+  gap: var(--fi-space-3);
+  padding: 10px var(--fi-space-5);
+  background-color: var(--fi-surface-secondary);
+  border-bottom: 1px solid var(--fi-border-divider);
 }
 
 .fi-mercado-head__left {
@@ -22,19 +32,34 @@
 }
 
 .fi-mercado-head__icon {
-  color: var(--fi-status-fechado-text);
+  display: inline-flex;
+  align-items: center;
+  color: var(--fi-cat-mercado-text);
+  flex-shrink: 0;
 }
 
 .fi-mercado-updated {
   font-family: var(--fi-font-mono);
   font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1;
   color: var(--fi-text-muted);
-  padding: 3px 7px;
-  border-radius: var(--fi-radius-pill);
-  background-color: var(--fi-surface-inset);
+  padding: 4px 8px;
+  border-radius: var(--fi-radius-inner);
+  background-color: var(--fi-raw-white);
   border: 1px solid var(--fi-border-default);
   white-space: nowrap;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fi-mercado-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  flex: 1;
+  padding: var(--fi-space-4) var(--fi-space-5);
+  background-color: var(--fi-raw-white);
 }
 
 /* Abas de estagio (Todos / Rumor / Negociacao / Fechado) */
@@ -55,14 +80,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 6px 11px;
   border-radius: var(--fi-radius-pill);
   border: 1px solid var(--fi-border-default);
-  background-color: var(--fi-surface-inset);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
   font-size: 0.74rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -74,6 +99,7 @@
 
 .fi-mercado-tab:hover {
   color: var(--fi-text-primary);
+  border-color: var(--fi-border-hover);
   background-color: var(--fi-surface-inset-hover);
 }
 
@@ -85,9 +111,9 @@
 }
 
 .fi-mercado-tab.is-active[data-fi-stage="todos"] {
-  color: var(--fi-text-primary);
-  background-color: var(--fi-surface-inset-hover);
-  border-color: var(--fi-border-hover);
+  color: var(--fi-text-inverse);
+  background-color: var(--fi-text-primary);
+  border-color: var(--fi-text-primary);
 }
 
 .fi-mercado-tab.is-active[data-fi-stage="rumor"] {
@@ -118,45 +144,58 @@
 
 .fi-mercado-select {
   width: 100%;
-  height: 34px;
+  height: 36px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: var(--fi-radius-inner);
   border: 1px solid var(--fi-border-default);
-  background-color: var(--fi-surface-inset);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-primary);
   font-family: var(--fi-font-sans);
   font-size: 0.78rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color var(--fi-dur-fast) var(--fi-ease), background-color var(--fi-dur-fast) var(--fi-ease);
+  transition:
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
 }
 
 .fi-mercado-select:hover {
   border-color: var(--fi-border-hover);
-  background-color: var(--fi-surface-inset-hover);
+  background-color: var(--fi-surface-secondary);
 }
 
 .fi-mercado-select option {
-  background-color: var(--fi-raw-slate-950);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-primary);
 }
 
 .fi-mercado-clear {
   grid-column: 1 / -1;
   justify-self: start;
-  padding: 4px 10px;
-  border-radius: var(--fi-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--fi-radius-inner);
   border: 1px solid var(--fi-border-default);
-  background: transparent;
-  color: var(--fi-text-muted);
+  background-color: var(--fi-raw-white);
+  color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color var(--fi-dur-fast) var(--fi-ease), border-color var(--fi-dur-fast) var(--fi-ease);
+  transition:
+    color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
 }
 
 .fi-mercado-clear:hover {
   color: var(--fi-text-primary);
   border-color: var(--fi-border-hover);
+  background-color: var(--fi-surface-inset-hover);
 }
 
 /* Lista de transferencias */
@@ -169,11 +208,11 @@
 
 @media (min-width: 1024px) {
   .fi-mercado-list {
-    max-height: 360px;
+    max-height: 400px;
     overflow-y: auto;
     padding-right: 4px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: var(--fi-border-hover) transparent;
   }
 
   .fi-mercado-list::-webkit-scrollbar {
@@ -181,8 +220,8 @@
   }
 
   .fi-mercado-list::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.14);
-    border-radius: 99px;
+    background-color: var(--fi-border-hover);
+    border-radius: var(--fi-radius-pill);
   }
 }
 
@@ -190,18 +229,35 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 12px;
+  min-width: 0;
+  padding: 12px 14px;
   border-radius: var(--fi-radius-inner);
-  background-color: rgba(255, 255, 255, 0.028);
+  background-color: var(--fi-surface-secondary);
   border: 1px solid var(--fi-border-default);
+  border-left: 3px solid var(--fi-border-hover);
   transition:
     background-color var(--fi-dur-fast) var(--fi-ease),
     border-color var(--fi-dur-fast) var(--fi-ease);
 }
 
 .fi-mercado-item:hover {
-  background-color: var(--fi-surface-inset-hover);
+  background-color: var(--fi-raw-white);
   border-color: var(--fi-border-hover);
+}
+
+.fi-mercado-item--rumor,
+.fi-mercado-item--rumor:hover {
+  border-left-color: var(--fi-status-rumor-text);
+}
+
+.fi-mercado-item--negociacao,
+.fi-mercado-item--negociacao:hover {
+  border-left-color: var(--fi-status-negociacao-text);
+}
+
+.fi-mercado-item--fechado,
+.fi-mercado-item--fechado:hover {
+  border-left-color: var(--fi-status-fechado-text);
 }
 
 .fi-mercado-item__top {
@@ -212,39 +268,63 @@
   gap: 8px;
 }
 
+.fi-mercado-item__time {
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fi-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .fi-mercado-item__link {
   display: inline-flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  width: 100%;
   text-decoration: none;
   color: var(--fi-text-primary);
 }
 
 .fi-mercado-item__title {
   margin: 0;
-  font-size: 0.89rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--fi-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: var(--fi-text-primary);
+  overflow-wrap: break-word;
+  transition: color var(--fi-dur-fast) var(--fi-ease);
 }
 
 .fi-mercado-item__link:hover .fi-mercado-item__title {
-  color: var(--fi-status-fechado-text);
+  color: var(--fi-cat-mercado-text);
 }
 
 .fi-mercado-item__arrow {
   color: var(--fi-text-muted);
-  margin-top: 3px;
+  margin-top: 2px;
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+  transition:
+    color var(--fi-dur-fast) var(--fi-ease),
+    transform var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-mercado-item__link:hover .fi-mercado-item__arrow {
+  color: var(--fi-cat-mercado-text);
+  transform: translate(1px, -1px);
 }
 
 .fi-mercado-item__summary {
   margin: 0;
   font-size: 0.8rem;
-  line-height: 1.42;
+  line-height: 1.44;
   color: var(--fi-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -256,44 +336,60 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 8px;
+  margin-top: auto;
+  padding-top: 2px;
   font-size: 0.72rem;
   color: var(--fi-text-muted);
 }
 
 .fi-mercado-club-chip {
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 3px 8px;
+  border-radius: var(--fi-radius-pill);
   border: 1px solid var(--fi-border-default);
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
   font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
-  transition: color var(--fi-dur-fast) var(--fi-ease), border-color var(--fi-dur-fast) var(--fi-ease);
+  transition:
+    color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
 }
 
-.fi-mercado-club-chip:hover {
-  color: var(--fi-text-primary);
-  border-color: var(--fi-border-hover);
+.fi-mercado-club-chip:hover,
+.fi-mercado-club-chip.is-active {
+  color: var(--fi-status-negociacao-text);
+  border-color: var(--fi-status-negociacao-border);
+  background-color: var(--fi-status-negociacao-bg);
 }
 
 .fi-mercado-more {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 6px 12px;
-  border-radius: var(--fi-radius-pill);
+  border-radius: var(--fi-radius-inner);
   border: 1px solid var(--fi-border-default);
-  background-color: var(--fi-surface-inset);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
   font-size: 0.74rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: color var(--fi-dur-fast) var(--fi-ease), background-color var(--fi-dur-fast) var(--fi-ease);
+  transition:
+    color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
 }
 
 .fi-mercado-more:hover {
   color: var(--fi-text-primary);
+  border-color: var(--fi-border-hover);
   background-color: var(--fi-surface-inset-hover);
 }
 
@@ -303,16 +399,34 @@
   align-items: flex-start;
   justify-content: center;
   gap: var(--fi-space-2);
-  padding: var(--fi-space-5) 0;
+  padding: var(--fi-space-4) 0;
   flex: 1;
 }
 
 .fi-mercado-retry {
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: var(--fi-radius-inner);
+  border: 1px solid var(--fi-border-hover);
+  background-color: var(--fi-raw-white);
   color: var(--fi-text-primary);
-  font-family: inherit;
+  font-family: var(--fi-font-sans);
   font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-mercado-retry:hover {
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-mercado-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Container Queries */
@@ -330,11 +444,29 @@
   .fi-mercado-clear {
     grid-column: auto;
     justify-self: auto;
+    height: 36px;
   }
 
   .fi-mercado-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
     gap: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fi-mercado-head {
+    padding: 9px var(--fi-space-4);
+  }
+
+  .fi-mercado-body {
+    padding: var(--fi-space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-mercado-item__link:hover .fi-mercado-item__arrow {
+    transform: none;
   }
 }
