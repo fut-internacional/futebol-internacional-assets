@@ -3,6 +3,18 @@
 
   if (!global.FI || typeof global.FI.register !== "function") return;
 
+  var HERO_COUNT = 6;
+  var FEED_MAX_RESULTS = 50;
+
+  var DEFAULT_EDITORIA = {
+    key: "ligas",
+    label: "Ligas",
+    kickerClass: "fi-kicker--ligas",
+    badgeClass: "fi-badge--ligas",
+    boxClass: "fi-box-solid--ligas",
+    topAccentClass: "fi-accent-top--ligas",
+  };
+
   function stripHtml(raw) {
     if (!raw) return "";
     try {
@@ -19,6 +31,36 @@
     var lastSpace = cut.lastIndexOf(" ");
     if (lastSpace > maxLen * 0.65) cut = cut.slice(0, lastSpace);
     return cut.replace(/[.,;:\-–—]+$/, "") + "…";
+  }
+
+  function resolveEditoria(labels, title, FI) {
+    if (typeof FI.utils.getEditoriaMeta !== "function") return DEFAULT_EDITORIA;
+    var list = Array.isArray(labels) ? labels : [];
+    if (!list.length) return FI.utils.getEditoriaMeta(title || "");
+    var first = FI.utils.getEditoriaMeta(list[0]);
+    if (first && first.key !== "ligas") return first;
+    for (var i = 1; i < list.length; i++) {
+      var candidate = FI.utils.getEditoriaMeta(list[i]);
+      if (candidate && candidate.key !== "ligas") return candidate;
+    }
+    return first || DEFAULT_EDITORIA;
+  }
+
+  function mapEditoriaToTipo(editoriaKey, labels, FI) {
+    if (editoriaKey === "mercado") return "mercado";
+    if (editoriaKey === "boletim") return "lesao";
+    if (editoriaKey === "champions") return "champions";
+    if (editoriaKey === "bastidores") return "bastidores";
+    var norm = FI.utils.normalizeText;
+    if (Array.isArray(labels)) {
+      for (var i = 0; i < labels.length; i++) {
+        var n = norm(labels[i]);
+        if (n.indexOf("pos-jogo") !== -1 || n.indexOf("pos jogo") !== -1) {
+          return "pos-jogo";
+        }
+      }
+    }
+    return "outro";
   }
 
   function normalizeBloggerFeed(json, FI) {
@@ -52,7 +94,7 @@
         (e.summary && e.summary.$t) ||
         (e.content && e.content.$t) ||
         "";
-      var summary = truncate(stripHtml(rawSummary), 190);
+      var summary = truncate(stripHtml(rawSummary), 210);
 
       var labels = Array.isArray(e.category)
         ? e.category
@@ -62,12 +104,8 @@
             .filter(Boolean)
         : [];
 
-      var author =
-        e.author && e.author[0] && e.author[0].name && e.author[0].name.$t
-          ? String(e.author[0].name.$t).trim()
-          : "Redação";
-
       var published = (e.published && e.published.$t) || (e.updated && e.updated.$t) || null;
+      var editoria = resolveEditoria(labels, title, FI);
 
       posts.push({
         id: (e.id && e.id.$t) || altUrl,
@@ -76,7 +114,8 @@
         summary: summary,
         labels: labels,
         primaryLabel: labels.length ? labels[0] : "",
-        author: author,
+        editoria: editoria,
+        author: "Redação",
         published: published,
       });
     }
@@ -90,10 +129,10 @@
           r: p.summary,
           f: "Redação",
           u: p.url,
-          l: p.primaryLabel,
+          l: p.primaryLabel || p.editoria.label,
           c: p.labels,
           a: [],
-          tp: "outro",
+          tp: mapEditoriaToTipo(p.editoria.key, p.labels, FI),
           dt: p.published,
           internal: true,
         };
@@ -109,7 +148,7 @@
     FI._fetchHomePosts = function (force) {
       if (!force && FI.__homeFeedPromise) return FI.__homeFeedPromise;
 
-      var feedUrl = "/feeds/posts/summary?alt=json&max-results=10";
+      var feedUrl = "/feeds/posts/summary?alt=json&max-results=" + FEED_MAX_RESULTS;
       var p = fetch(feedUrl, {
         method: "GET",
         credentials: "same-origin",
@@ -140,60 +179,112 @@
     if (!slot) return;
 
     var esc = FI.utils.escapeHtml;
-    var version = (ctx.manifest && ctx.manifest.version) || "v1";
-    var pitchUrl = FI.resolveAssetUrl("/" + version + "/hero-pitch.svg");
     var fetchHomePosts = ensureSharedFeedLoader(FI);
 
-    function pitchLayerHtml() {
-      var img = pitchUrl
-        ? '<img class="fi-hero__pitch" src="' + esc(pitchUrl) + '" alt="" aria-hidden="true" loading="eager" decoding="async" />'
-        : "";
-      return img + '<span class="fi-hero__glow" aria-hidden="true"></span>';
+    function getEditoria(post) {
+      if (post && post.editoria && post.editoria.key) return post.editoria;
+      return resolveEditoria(post && post.labels, post && post.title, FI);
+    }
+
+    function renderMeta(post, includeFullDate) {
+      var parts = ['<span class="fi-hero-meta__author">Por Redação</span>'];
+      if (post.published) {
+        var rel = FI.utils.relativeTimeBR(post.published);
+        var formatted = includeFullDate
+          ? FI.utils.formatDateTimeBR(post.published)
+          : rel;
+        if (formatted) {
+          parts.push(
+            '<time class="fi-mono" datetime="' +
+              esc(post.published) +
+              '">' +
+              esc(formatted) +
+              "</time>"
+          );
+        }
+      }
+      return (
+        '<div class="fi-hero-meta">' +
+        parts.join('<span class="fi-hero-meta__sep" aria-hidden="true">·</span>') +
+        "</div>"
+      );
+    }
+
+    function renderBar(metaText) {
+      return (
+        '<div class="fi-hero-bar">' +
+        '<span class="fi-hero-bar__label">' +
+        '<span class="fi-live-dot" aria-hidden="true"></span>' +
+        "Últimas notícias</span>" +
+        (metaText ? '<span class="fi-hero-bar__meta">' + esc(metaText) + "</span>" : "") +
+        "</div>"
+      );
     }
 
     function renderSkeleton() {
       slot.innerHTML =
-        '<article class="fi-hero-card" aria-label="Destaque principal">' +
-        pitchLayerHtml() +
-        '<div class="fi-hero__inner">' +
-        '<div class="fi-hero__skeleton-wrap">' +
-        '<div class="fi-skeleton" style="height:24px;width:130px;"></div>' +
-        '<div class="fi-skeleton" style="height:40px;width:88%;"></div>' +
-        '<div class="fi-skeleton" style="height:40px;width:72%;"></div>' +
-        '<div class="fi-skeleton" style="height:18px;width:90%;"></div>' +
-        "</div></div></article>";
+        '<section class="fi-hero-board" aria-label="Últimas notícias">' +
+        renderBar("Carregando...") +
+        '<div class="fi-hero-top">' +
+        '<div class="fi-hero-lead fi-hero-lead--static fi-hero-accent--ligas">' +
+        '<div class="fi-skeleton" style="height:20px;width:110px;"></div>' +
+        '<div class="fi-hero-lead__body">' +
+        '<div class="fi-skeleton" style="height:34px;width:92%;"></div>' +
+        '<div class="fi-skeleton" style="height:34px;width:74%;"></div>' +
+        '<div class="fi-skeleton" style="height:18px;width:86%;margin-top:6px;"></div>' +
+        '<div class="fi-skeleton" style="height:18px;width:68%;"></div>' +
+        "</div>" +
+        '<div class="fi-skeleton" style="height:30px;width:140px;"></div>' +
+        "</div>" +
+        '<div class="fi-hero-side fi-hero-side--2">' +
+        '<div class="fi-hero-side-item">' +
+        '<div class="fi-skeleton" style="height:18px;width:84px;"></div>' +
+        '<div class="fi-skeleton" style="height:22px;width:94%;"></div>' +
+        '<div class="fi-skeleton" style="height:22px;width:72%;"></div>' +
+        '<div class="fi-skeleton" style="height:14px;width:45%;"></div>' +
+        "</div>" +
+        '<div class="fi-hero-side-item">' +
+        '<div class="fi-skeleton" style="height:18px;width:84px;"></div>' +
+        '<div class="fi-skeleton" style="height:22px;width:90%;"></div>' +
+        '<div class="fi-skeleton" style="height:22px;width:70%;"></div>' +
+        '<div class="fi-skeleton" style="height:14px;width:45%;"></div>' +
+        "</div></div></div>" +
+        '<div class="fi-hero-sub fi-hero-sub--3">' +
+        '<div class="fi-hero-sub-item"><div class="fi-skeleton" style="height:16px;width:72px;"></div><div class="fi-skeleton" style="height:20px;width:90%;"></div><div class="fi-skeleton" style="height:14px;width:48%;"></div></div>' +
+        '<div class="fi-hero-sub-item"><div class="fi-skeleton" style="height:16px;width:72px;"></div><div class="fi-skeleton" style="height:20px;width:88%;"></div><div class="fi-skeleton" style="height:14px;width:48%;"></div></div>' +
+        '<div class="fi-hero-sub-item"><div class="fi-skeleton" style="height:16px;width:72px;"></div><div class="fi-skeleton" style="height:20px;width:84%;"></div><div class="fi-skeleton" style="height:14px;width:48%;"></div></div>' +
+        "</div></section>";
     }
 
     function renderEmpty() {
       slot.innerHTML =
-        '<article class="fi-hero-card" aria-label="Futebol Internacional">' +
-        pitchLayerHtml() +
-        '<div class="fi-hero__inner">' +
-        '<div class="fi-hero__top">' +
-        '<span class="fi-hero__kicker">' + FI.icon("giro", "fi-icon--badge") + "Portal em PT-BR</span>" +
+        '<section class="fi-hero-board" aria-label="Futebol Internacional">' +
+        renderBar("Portal em PT-BR") +
+        '<div class="fi-hero-lead fi-hero-lead--static fi-hero-accent--ligas">' +
+        '<div class="fi-hero-lead__head">' +
+        '<span class="fi-badge fi-badge--ligas">Redação</span>' +
         "</div>" +
-        '<div class="fi-hero__body">' +
-        '<h1 class="fi-hero__title">Futebol Internacional</h1>' +
-        '<p class="fi-hero__summary">Cobertura diária de mercado da bola, ligas europeias, brasileiros no exterior e boletim médico. As matérias publicadas na redação aparecerão aqui automaticamente.</p>' +
+        '<div class="fi-hero-lead__body">' +
+        '<h1 class="fi-hero-lead__title">Futebol Internacional</h1>' +
+        '<p class="fi-hero-lead__summary">Cobertura diária de mercado da bola, ligas europeias, Champions League, bastidores e boletim médico. As matérias publicadas na redação aparecerão aqui automaticamente.</p>' +
         "</div>" +
-        '<div class="fi-hero__footer">' +
-        '<span class="fi-hero__meta"><span>Aguardando a primeira publicação editorial</span></span>' +
-        "</div>" +
-        "</div></article>";
+        '<div class="fi-hero-lead__footer">' +
+        '<div class="fi-hero-meta"><span>Aguardando a primeira publicação editorial</span></div>' +
+        "</div></div></section>";
     }
 
     function renderError() {
       slot.innerHTML =
-        '<article class="fi-hero-card" aria-label="Destaque principal">' +
-        pitchLayerHtml() +
-        '<div class="fi-hero__inner">' +
-        '<div class="fi-hero__body">' +
-        '<h1 class="fi-hero__title">Futebol Internacional</h1>' +
-        '<p class="fi-hero__summary">Não foi possível carregar o destaque principal agora.</p>' +
+        '<section class="fi-hero-board" aria-label="Últimas notícias">' +
+        renderBar("Indisponível") +
+        '<div class="fi-hero-lead fi-hero-lead--static fi-hero-accent--boletim">' +
+        '<div class="fi-hero-lead__body">' +
+        '<h1 class="fi-hero-lead__title">Futebol Internacional</h1>' +
+        '<p class="fi-hero-lead__summary">Não foi possível carregar as notícias recentes agora.</p>' +
         "</div>" +
-        '<div class="fi-hero__footer">' +
-        '<button type="button" class="fi-inset fi-inset--interactive" data-fi-hero-retry="true" style="padding:8px 14px;color:var(--fi-text-primary);font-size:0.82rem;cursor:pointer;">Tentar novamente</button>' +
-        "</div></div></article>";
+        '<div class="fi-hero-lead__footer">' +
+        '<button type="button" class="fi-hero-retry" data-fi-hero-retry="true">Tentar novamente</button>' +
+        "</div></div></section>";
 
       var retry = slot.querySelector("[data-fi-hero-retry]");
       if (retry) {
@@ -203,45 +294,171 @@
       }
     }
 
-    function renderPost(post) {
-      var dateStr = FI.utils.formatDateTimeBR(post.published);
-      var relStr = FI.utils.relativeTimeBR(post.published);
-      var labelBadge = post.primaryLabel
-        ? '<span class="fi-badge">' + esc(post.primaryLabel) + "</span>"
+    function renderLeadCard(post) {
+      var ed = getEditoria(post);
+      var relStr = post.published ? FI.utils.relativeTimeBR(post.published) : "";
+      var mainBadge = post.primaryLabel || ed.label;
+      var showSecondaryTag =
+        post.primaryLabel &&
+        FI.utils.normalizeText(post.primaryLabel) !== FI.utils.normalizeText(ed.label);
+
+      return (
+        '<a class="fi-hero-lead fi-hero-accent--' +
+        esc(ed.key) +
+        '" href="' +
+        esc(post.url) +
+        '">' +
+        '<div class="fi-hero-lead__head">' +
+        '<div class="fi-hero-lead__badges">' +
+        '<span class="fi-badge ' +
+        esc(ed.badgeClass) +
+        '">' +
+        esc(mainBadge) +
+        "</span>" +
+        (showSecondaryTag
+          ? '<span class="fi-hero-tag-inline">' + esc(ed.label) + "</span>"
+          : "") +
+        "</div>" +
+        (relStr
+          ? '<time class="fi-hero-lead__time" datetime="' +
+            esc(post.published) +
+            '">' +
+            esc(relStr) +
+            "</time>"
+          : "") +
+        "</div>" +
+        '<div class="fi-hero-lead__body">' +
+        '<h1 class="fi-hero-lead__title">' +
+        esc(post.title) +
+        "</h1>" +
+        (post.summary
+          ? '<p class="fi-hero-lead__summary">' + esc(post.summary) + "</p>"
+          : "") +
+        "</div>" +
+        '<div class="fi-hero-lead__footer">' +
+        renderMeta(post, true) +
+        '<span class="fi-hero-cta">Ler matéria ' +
+        FI.icon("arrow-right", "fi-icon--badge") +
+        "</span></div></a>"
+      );
+    }
+
+    function renderSideCard(post, isSolid) {
+      var ed = getEditoria(post);
+      var badgeText = post.primaryLabel || ed.label;
+      var badgeHtml = isSolid
+        ? '<span class="fi-hero-badge-solid">' + esc(badgeText) + "</span>"
+        : '<span class="fi-kicker ' + esc(ed.kickerClass) + '">' + esc(badgeText) + "</span>";
+      var cls =
+        "fi-hero-side-item fi-hero-accent--" +
+        esc(ed.key) +
+        (isSolid ? " fi-hero-side-item--solid fi-box-solid " + esc(ed.boxClass) : "");
+
+      return (
+        '<a class="' +
+        cls +
+        '" href="' +
+        esc(post.url) +
+        '">' +
+        '<div class="fi-hero-side-item__body">' +
+        '<div class="fi-hero-side-item__head">' +
+        badgeHtml +
+        "</div>" +
+        '<h2 class="fi-hero-side-item__title">' +
+        esc(post.title) +
+        "</h2>" +
+        (post.summary
+          ? '<p class="fi-hero-side-item__summary">' + esc(post.summary) + "</p>"
+          : "") +
+        "</div>" +
+        renderMeta(post, false) +
+        "</a>"
+      );
+    }
+
+    function renderSubCard(post) {
+      var ed = getEditoria(post);
+      var badgeText = post.primaryLabel || ed.label;
+
+      return (
+        '<a class="fi-hero-sub-item fi-hero-accent--' +
+        esc(ed.key) +
+        '" href="' +
+        esc(post.url) +
+        '">' +
+        '<div class="fi-hero-sub-item__body">' +
+        '<div class="fi-hero-sub-item__head">' +
+        '<span class="fi-kicker ' +
+        esc(ed.kickerClass) +
+        '">' +
+        esc(badgeText) +
+        "</span></div>" +
+        '<h2 class="fi-hero-sub-item__title">' +
+        esc(post.title) +
+        "</h2>" +
+        (post.summary
+          ? '<p class="fi-hero-sub-item__summary">' + esc(post.summary) + "</p>"
+          : "") +
+        "</div>" +
+        renderMeta(post, false) +
+        "</a>"
+      );
+    }
+
+    function renderPosts(allPosts) {
+      var topPosts = allPosts.slice(0, HERO_COUNT);
+      var lead = topPosts[0];
+      var side = topPosts.slice(1, 3);
+      var sub = topPosts.slice(3, 6);
+
+      var barMeta =
+        topPosts.length +
+        (topPosts.length === 1 ? " notícia recente" : " notícias recentes");
+      if (lead && lead.published) {
+        var rel = FI.utils.relativeTimeBR(lead.published);
+        if (rel) barMeta = "Atualizado " + rel;
+      }
+
+      var sideHtml = side.length
+        ? '<div class="fi-hero-side fi-hero-side--' +
+          side.length +
+          '">' +
+          side
+            .map(function (p, idx) {
+              return renderSideCard(p, idx === 0);
+            })
+            .join("") +
+          "</div>"
+        : "";
+
+      var subHtml = sub.length
+        ? '<div class="fi-hero-sub fi-hero-sub--' +
+          sub.length +
+          '">' +
+          sub.map(renderSubCard).join("") +
+          "</div>"
         : "";
 
       slot.innerHTML =
-        '<a class="fi-hero-card fi-hero-card--link" href="' + esc(post.url) + '" aria-label="' + esc(post.title) + '">' +
-        pitchLayerHtml() +
-        '<div class="fi-hero__inner">' +
-        '<div class="fi-hero__top">' +
-        '<div class="fi-hero__badges">' +
-        '<span class="fi-hero__kicker">Destaque</span>' +
-        labelBadge +
+        '<section class="fi-hero-board" aria-label="Últimas notícias">' +
+        renderBar(barMeta) +
+        '<div class="fi-hero-top' +
+        (side.length ? "" : " fi-hero-top--single") +
+        '">' +
+        renderLeadCard(lead) +
+        sideHtml +
         "</div>" +
-        (relStr ? '<span class="fi-mono" style="font-size:0.74rem;color:rgba(203,213,225,0.75);">' + esc(relStr) + "</span>" : "") +
-        "</div>" +
-        '<div class="fi-hero__body">' +
-        '<h1 class="fi-hero__title">' + esc(post.title) + "</h1>" +
-        (post.summary ? '<p class="fi-hero__summary">' + esc(post.summary) + "</p>" : "") +
-        "</div>" +
-        '<div class="fi-hero__footer">' +
-        '<div class="fi-hero__meta">' +
-        '<span>' + esc(post.author) + "</span>" +
-        (dateStr ? '<span class="fi-mono">' + esc(dateStr) + "</span>" : "") +
-        "</div>" +
-        '<span class="fi-hero__cta">Ler matéria ' + FI.icon("arrow-right", "fi-icon--badge") + "</span>" +
-        "</div>" +
-        "</div></a>";
+        subHtml +
+        "</section>";
     }
 
     function load(force) {
       if (force) renderSkeleton();
       return fetchHomePosts(force === true)
         .then(function (data) {
-          var first = data && data.posts && data.posts.length ? data.posts[0] : null;
+          var posts = data && Array.isArray(data.posts) ? data.posts : [];
           FI.viewTransition(function () {
-            if (first) renderPost(first);
+            if (posts.length) renderPosts(posts);
             else renderEmpty();
           });
         })
