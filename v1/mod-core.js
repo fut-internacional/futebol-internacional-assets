@@ -38,24 +38,28 @@
       search: { js: "/v1/mod-search.js", css: "/v1/mod-search.css" },
       hero: { js: "/v1/mod-hero.js", css: "/v1/mod-hero.css" },
       posts: { js: "/v1/mod-posts.js", css: "/v1/mod-posts.css" },
+      tags: { js: "/v1/mod-tags.js", css: "/v1/mod-tags.css" },
       giro: { js: "/v1/mod-giro.js", css: "/v1/mod-giro.css" },
       radar: { js: "/v1/mod-radar.js", css: "/v1/mod-radar.css" },
       mercado: { js: "/v1/mod-mercado.js", css: "/v1/mod-mercado.css" },
       boletim: { js: "/v1/mod-boletim.js", css: "/v1/mod-boletim.css" },
       timeline: { js: "/v1/mod-timeline.js", css: "/v1/mod-timeline.css" },
       post_extras: { js: "/v1/mod-post-extras.js", css: "/v1/mod-post-extras.css" },
+      contact: { js: "/v1/mod-contact.js", css: "/v1/mod-contact.css" },
     },
   };
 
   var MODULE_SLOTS = {
-    hero: { id: "fi-slot-hero", label: "Destaque principal" },
+    hero: { id: "fi-slot-hero", label: "Notícias recentes" },
     giro: { id: "fi-slot-giro", label: "Giro em 1 Minuto" },
     radar: { id: "fi-slot-radar", label: "Radar em Alta" },
     mercado: { id: "fi-slot-mercado", label: "Termômetro do Mercado" },
     boletim: { id: "fi-slot-boletim", label: "Boletim Médico" },
     timeline: { id: "fi-slot-timeline", label: "Linha do Tempo" },
-    posts: { id: "fi-slot-ultimas", label: "Últimas Matérias" },
-    post_extras: { id: "fi-slot-post-related", label: "Matérias relacionadas" },
+    tags: { id: "fi-slot-tags", label: "Seções por Tag" },
+    posts: { id: "fi-slot-ultimas", label: "Mais da Redação" },
+    post_extras: { id: "fi-slot-post-related", label: "Leia também" },
+    contact: { id: "fi-slot-contact", label: "Contato e Suporte" },
   };
 
   var userCfg = global.FI_CONFIG && typeof global.FI_CONFIG === "object" ? global.FI_CONFIG : {};
@@ -117,6 +121,7 @@
   }
 
   var timeFormatterBR = null;
+  var dateFormatterBR = null;
   var dateTimeFormatterBR = null;
   try {
     timeFormatterBR = new Intl.DateTimeFormat("pt-BR", {
@@ -124,6 +129,12 @@
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
+    });
+    dateFormatterBR = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
     });
     dateTimeFormatterBR = new Intl.DateTimeFormat("pt-BR", {
       timeZone: "America/Sao_Paulo",
@@ -143,6 +154,20 @@
     if (Number.isNaN(d.getTime())) return "--:--";
     if (timeFormatterBR) return timeFormatterBR.format(d);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function formatDateBR(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    if (dateFormatterBR) return dateFormatterBR.format(d);
+    return (
+      String(d.getDate()).padStart(2, "0") +
+      "/" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "/" +
+      d.getFullYear()
+    );
   }
 
   function formatDateTimeBR(iso) {
@@ -179,13 +204,120 @@
     };
   }
 
+  var EDITORIA_META = {
+    ligas: {
+      key: "ligas",
+      label: "Ligas",
+      color: "#06AA48",
+      textColor: "#057A34",
+      solidBg: "#15803D",
+      kickerClass: "fi-kicker--ligas",
+      badgeClass: "fi-badge--ligas",
+      boxClass: "fi-box-solid--ligas",
+      topAccentClass: "fi-accent-top--ligas",
+    },
+    mercado: {
+      key: "mercado",
+      label: "Mercado",
+      color: "#0066CC",
+      textColor: "#005BB5",
+      solidBg: "#1D4ED8",
+      kickerClass: "fi-kicker--mercado",
+      badgeClass: "fi-badge--mercado",
+      boxClass: "fi-box-solid--mercado",
+      topAccentClass: "fi-accent-top--mercado",
+    },
+    champions: {
+      key: "champions",
+      label: "Champions",
+      color: "#6D28D9",
+      textColor: "#5B21B6",
+      solidBg: "#6D28D9",
+      kickerClass: "fi-kicker--champions",
+      badgeClass: "fi-badge--champions",
+      boxClass: "fi-box-solid--champions",
+      topAccentClass: "fi-accent-top--champions",
+    },
+    bastidores: {
+      key: "bastidores",
+      label: "Bastidores",
+      color: "#D97706",
+      textColor: "#B45309",
+      solidBg: "#B45309",
+      kickerClass: "fi-kicker--bastidores",
+      badgeClass: "fi-badge--bastidores",
+      boxClass: "fi-box-solid--bastidores",
+      topAccentClass: "fi-accent-top--bastidores",
+    },
+    boletim: {
+      key: "boletim",
+      label: "Boletim Médico",
+      color: "#C4170C",
+      textColor: "#A5120A",
+      solidBg: "#C4170C",
+      kickerClass: "fi-kicker--boletim",
+      badgeClass: "fi-badge--boletim",
+      boxClass: "fi-box-solid--boletim",
+      topAccentClass: "fi-accent-top--boletim",
+    },
+  };
+
+  function getEditoriaMeta(raw) {
+    var key = normalizeText(raw);
+    if (!key) return EDITORIA_META.ligas;
+    if (
+      key.indexOf("mercado") !== -1 ||
+      key.indexOf("transfer") !== -1 ||
+      key.indexOf("janela") !== -1 ||
+      key.indexOf("negocia") !== -1 ||
+      key.indexOf("contrata") !== -1 ||
+      key.indexOf("proposta") !== -1
+    ) {
+      return EDITORIA_META.mercado;
+    }
+    if (
+      key.indexOf("champions") !== -1 ||
+      key.indexOf("ucl") !== -1 ||
+      key.indexOf("europa league") !== -1 ||
+      key.indexOf("conference") !== -1 ||
+      key.indexOf("uefa") !== -1 ||
+      key.indexOf("mata-mata") !== -1 ||
+      key.indexOf("especial") !== -1
+    ) {
+      return EDITORIA_META.champions;
+    }
+    if (
+      key.indexOf("boletim") !== -1 ||
+      key.indexOf("lesao") !== -1 ||
+      key.indexOf("lesoes") !== -1 ||
+      key.indexOf("medico") !== -1 ||
+      key.indexOf("desfalque") !== -1 ||
+      key.indexOf("urgente") !== -1 ||
+      key.indexOf("suspens") !== -1
+    ) {
+      return EDITORIA_META.boletim;
+    }
+    if (
+      key.indexOf("bastidor") !== -1 ||
+      key.indexOf("rumor") !== -1 ||
+      key.indexOf("opiniao") !== -1 ||
+      key.indexOf("crise") !== -1 ||
+      key.indexOf("tecnico") !== -1 ||
+      key.indexOf("entrevista") !== -1
+    ) {
+      return EDITORIA_META.bastidores;
+    }
+    return EDITORIA_META.ligas;
+  }
+
   var TIPO_META = {
-    mercado: { label: "Mercado", badge: "fi-badge--negociacao", icon: "mercado" },
-    lesao: { label: "Boletim", badge: "fi-badge--boletim", icon: "boletim" },
-    "pos-jogo": { label: "Pós-jogo", badge: "", icon: "timeline" },
-    bastidores: { label: "Bastidores", badge: "", icon: "giro" },
-    opiniao: { label: "Opinião", badge: "", icon: "timeline" },
-    outro: { label: "Geral", badge: "", icon: "timeline" },
+    mercado: { label: "Mercado", badge: "fi-badge--mercado", icon: "mercado", editoria: "mercado" },
+    lesao: { label: "Boletim", badge: "fi-badge--boletim", icon: "boletim", editoria: "boletim" },
+    champions: { label: "Champions", badge: "fi-badge--champions", icon: "timeline", editoria: "champions" },
+    "pos-jogo": { label: "Pós-jogo", badge: "fi-badge--ligas", icon: "timeline", editoria: "ligas" },
+    bastidores: { label: "Bastidores", badge: "fi-badge--bastidores", icon: "giro", editoria: "bastidores" },
+    opiniao: { label: "Opinião", badge: "fi-badge--bastidores", icon: "timeline", editoria: "bastidores" },
+    outro: { label: "Ligas", badge: "fi-badge--ligas", icon: "timeline", editoria: "ligas" },
   };
 
   function getTipoMeta(tipo) {
@@ -715,13 +847,19 @@
   /* ---------------- Deteccao de Pagina & Atividade ---------------- */
 
   function detectPageType() {
-    if (config.pageType === "home" || config.pageType === "post" || config.pageType === "page") {
+    if (
+      config.pageType === "home" ||
+      config.pageType === "post" ||
+      config.pageType === "label" ||
+      config.pageType === "page"
+    ) {
       return config.pageType;
     }
     var attr = document.body && document.body.getAttribute("data-fi-page");
-    if (attr === "home" || attr === "post" || attr === "page") return attr;
+    if (attr === "home" || attr === "post" || attr === "label" || attr === "page") return attr;
     if (document.getElementById("fi-bento-grid")) return "home";
     if (document.getElementById("fi-post-shell")) return "post";
+    if (document.getElementById("fi-label-shell")) return "label";
     return "page";
   }
 
@@ -788,9 +926,13 @@
 
         var targets = [];
         if (state.pageType === "home") {
-          targets = ["hero", "posts", "giro", "radar", "mercado", "boletim", "timeline"];
+          targets = ["hero", "posts", "tags", "giro", "radar", "mercado", "boletim", "timeline"];
         } else if (state.pageType === "post") {
           targets = ["post_extras"];
+        } else if (state.pageType === "label") {
+          targets = ["tags"];
+        } else if (document.getElementById("fi-slot-contact")) {
+          targets = ["contact"];
         }
 
         return Promise.allSettled(
@@ -812,7 +954,7 @@
 
   global.FI = {
     __initialized: true,
-    version: "1.0.0",
+    version: "2.0.0",
     config: config,
     state: state,
     cache: cache,
@@ -838,10 +980,12 @@
       safeUrl: safeUrl,
       normalizeText: normalizeText,
       formatTimeBR: formatTimeBR,
+      formatDateBR: formatDateBR,
       formatDateTimeBR: formatDateTimeBR,
       relativeTimeBR: relativeTimeBR,
       debounce: debounce,
       getTipoMeta: getTipoMeta,
+      getEditoriaMeta: getEditoriaMeta,
     },
     boot: boot,
   };
