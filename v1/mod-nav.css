@@ -1,141 +1,139 @@
-/* Rail lateral fino (desktop >= 768px) */
-.fi-rail__brand {
-  width: 40px;
-  height: 40px;
-  margin-bottom: var(--fi-space-3);
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  text-decoration: none;
-  font-family: var(--fi-font-display);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--fi-status-fechado-text);
-  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 36, 27, 0.92));
-  border: 1px solid var(--fi-status-fechado-border);
-  box-shadow: var(--fi-highlight-top);
-  transition: transform var(--fi-dur-fast) var(--fi-ease), border-color var(--fi-dur-fast) var(--fi-ease);
-}
-
-.fi-rail__brand:hover {
-  border-color: var(--fi-hero-border-hover);
-  transform: scale(1.03);
-}
-
-.fi-rail__list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+/* Topbar horizontal limpa (desktop e mobile) */
+.fi-topbar__inner {
   width: 100%;
-  flex: 1;
-}
-
-.fi-rail__btn {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fi-text-secondary);
-  display: grid;
-  place-items: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    color var(--fi-dur-fast) var(--fi-ease),
-    background-color var(--fi-dur-fast) var(--fi-ease),
-    border-color var(--fi-dur-fast) var(--fi-ease);
-}
-
-.fi-rail__btn:hover {
-  color: var(--fi-text-primary);
-  background-color: var(--fi-surface-inset-hover);
-}
-
-.fi-rail__btn[aria-current="true"],
-.fi-rail__btn.is-active {
-  color: var(--fi-status-fechado-text);
-  background-color: var(--fi-status-fechado-bg);
-  border-color: var(--fi-status-fechado-border);
-}
-
-.fi-rail__btn[aria-current="true"]::before,
-.fi-rail__btn.is-active::before {
-  content: "";
-  position: absolute;
-  left: -11px;
-  top: 50%;
-  width: 3px;
-  height: 18px;
-  border-radius: 0 3px 3px 0;
-  background-color: var(--fi-accent-emerald);
-  transform: translateY(-50%);
-}
-
-/* Tooltip lateral discreto no desktop */
-.fi-rail__btn::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-family: var(--fi-font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--fi-text-primary);
-  background-color: var(--fi-surface-overlay-solid);
-  border: 1px solid var(--fi-border-hover);
-  box-shadow: var(--fi-shadow-float);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-4px, -50%);
-  transition: opacity var(--fi-dur-fast) var(--fi-ease), transform var(--fi-dur-fast) var(--fi-ease);
-  z-index: var(--fi-z-modal);
-}
-
-.fi-rail__btn:hover::after,
-.fi-rail__btn:focus-visible::after {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-
-.fi-rail__footer {
+  max-width: var(--fi-container-max);
+  height: var(--fi-topbar-height);
+  margin: 0 auto;
+  padding: 0 var(--fi-space-5);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding-top: var(--fi-space-3);
-  border-top: 1px solid var(--fi-border-divider);
-  width: 36px;
+  justify-content: space-between;
+  gap: var(--fi-space-4);
 }
 
-/* Topbar flutuante */
 .fi-topbar__brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex-shrink: 0;
   text-decoration: none;
   color: var(--fi-text-primary);
+  transition: opacity var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-topbar__brand:hover {
+  opacity: 0.85;
+}
+
+.fi-topbar__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--fi-radius-inner);
+  background-color: var(--fi-cat-ligas);
+  color: var(--fi-text-inverse);
+  font-family: var(--fi-font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
 }
 
 .fi-topbar__title {
   font-family: var(--fi-font-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--fi-text-primary);
 }
 
+/* Navegacao horizontal de editorias (desktop >= 768px) */
+.fi-topbar__nav {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.fi-topbar__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.fi-topnav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--fi-font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fi-text-secondary);
+  transition:
+    color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-topnav__link:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-secondary);
+}
+
+.fi-topnav__link--ligas:hover,
+.fi-topnav__link--ligas.is-active,
+.fi-topnav__link--ligas[aria-current="true"] {
+  color: var(--fi-cat-ligas-text);
+  border-bottom-color: var(--fi-cat-ligas);
+}
+
+.fi-topnav__link--mercado:hover,
+.fi-topnav__link--mercado.is-active,
+.fi-topnav__link--mercado[aria-current="true"] {
+  color: var(--fi-cat-mercado-text);
+  border-bottom-color: var(--fi-cat-mercado);
+}
+
+.fi-topnav__link--champions:hover,
+.fi-topnav__link--champions.is-active,
+.fi-topnav__link--champions[aria-current="true"] {
+  color: var(--fi-cat-champions-text);
+  border-bottom-color: var(--fi-cat-champions);
+}
+
+.fi-topnav__link--bastidores:hover,
+.fi-topnav__link--bastidores.is-active,
+.fi-topnav__link--bastidores[aria-current="true"] {
+  color: var(--fi-cat-bastidores-text);
+  border-bottom-color: var(--fi-cat-bastidores);
+}
+
+.fi-topnav__link--boletim:hover,
+.fi-topnav__link--boletim.is-active,
+.fi-topnav__link--boletim[aria-current="true"] {
+  color: var(--fi-cat-boletim-text);
+  border-bottom-color: var(--fi-cat-boletim);
+}
+
+/* Acoes a direita (atividade + busca) */
 .fi-topbar__actions {
   display: flex;
   align-items: center;
@@ -170,7 +168,7 @@
 .fi-search-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 38px;
   padding: 0 10px 0 13px;
   border-radius: var(--fi-radius-pill);
@@ -179,6 +177,7 @@
   color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
   font-size: 0.84rem;
+  font-weight: 500;
   cursor: pointer;
   transition:
     background-color var(--fi-dur-fast) var(--fi-ease),
@@ -196,14 +195,16 @@
   white-space: nowrap;
 }
 
-@media (max-width: 767px) {
-  .fi-topbar__title {
-    font-size: 0.88rem;
+/* Ajuste intermediario para tablet (768px - 1023px) */
+@media (max-width: 1023px) {
+  .fi-topnav__link {
+    padding: 0 10px;
+    font-size: 0.8125rem;
   }
 
   .fi-search-trigger {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     justify-content: center;
   }
@@ -213,45 +214,115 @@
     display: none;
   }
 
+  .fi-activity-pill__text-full {
+    display: none;
+  }
+}
+
+/* Mobile (< 768px): barra compacta + faixa horizontal rolavel de editorias */
+@media (max-width: 767px) {
+  .fi-topbar__inner {
+    padding: 0 var(--fi-space-3);
+    gap: var(--fi-space-2);
+  }
+
+  .fi-topbar__mark {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
+  }
+
+  .fi-topbar__title {
+    font-size: 0.9rem;
+  }
+
+  .fi-topbar__nav {
+    display: none;
+  }
+
+  .fi-search-trigger {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
   .fi-activity-pill {
     height: 32px;
     padding: 0 9px;
     font-size: 0.7rem;
   }
 
-  .fi-activity-pill__text-full {
+  #fi-nav-mobile {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    height: var(--fi-mobile-bar-height);
+    padding: 0 var(--fi-space-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  #fi-nav-mobile::-webkit-scrollbar {
     display: none;
   }
 }
 
-/* Barra inferior fixa (mobile < 768px) */
 .fi-mob-nav__btn {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 56px;
-  min-height: 48px;
-  padding: 4px 6px;
-  border-radius: 12px;
+  flex-shrink: 0;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
   text-decoration: none;
-  color: var(--fi-text-muted);
+  white-space: nowrap;
+  color: var(--fi-text-secondary);
   font-family: var(--fi-font-sans);
-  font-size: 0.65rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   line-height: 1;
   transition:
     color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
     background-color var(--fi-dur-fast) var(--fi-ease);
-}
-
-.fi-mob-nav__btn[aria-current="true"],
-.fi-mob-nav__btn.is-active {
-  color: var(--fi-status-fechado-text);
-  background-color: rgba(16, 185, 129, 0.12);
 }
 
 .fi-mob-nav__btn:active {
   background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-mob-nav__btn--ligas.is-active,
+.fi-mob-nav__btn--ligas[aria-current="true"] {
+  color: var(--fi-cat-ligas-text);
+  border-bottom-color: var(--fi-cat-ligas);
+}
+
+.fi-mob-nav__btn--mercado.is-active,
+.fi-mob-nav__btn--mercado[aria-current="true"] {
+  color: var(--fi-cat-mercado-text);
+  border-bottom-color: var(--fi-cat-mercado);
+}
+
+.fi-mob-nav__btn--champions.is-active,
+.fi-mob-nav__btn--champions[aria-current="true"] {
+  color: var(--fi-cat-champions-text);
+  border-bottom-color: var(--fi-cat-champions);
+}
+
+.fi-mob-nav__btn--bastidores.is-active,
+.fi-mob-nav__btn--bastidores[aria-current="true"] {
+  color: var(--fi-cat-bastidores-text);
+  border-bottom-color: var(--fi-cat-bastidores);
+}
+
+.fi-mob-nav__btn--boletim.is-active,
+.fi-mob-nav__btn--boletim[aria-current="true"] {
+  color: var(--fi-cat-boletim-text);
+  border-bottom-color: var(--fi-cat-boletim);
 }
