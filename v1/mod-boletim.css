@@ -1,0 +1,289 @@
+.fi-boletim-card {
+  container-type: inline-size;
+  container-name: fi-boletim;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  height: 100%;
+}
+
+.fi-boletim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-2);
+}
+
+.fi-boletim-head__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fi-boletim-updated {
+  font-family: var(--fi-font-mono);
+  font-size: 0.68rem;
+  color: var(--fi-text-muted);
+  padding: 3px 7px;
+  border-radius: var(--fi-radius-pill);
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fi-boletim-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.fi-boletim-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fi-boletim-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-boletim-tab:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-boletim-tab__count {
+  font-family: var(--fi-font-mono);
+  font-size: 0.66rem;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.fi-boletim-tab.is-active[data-fi-sev="todos"] {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+  border-color: var(--fi-border-hover);
+}
+
+.fi-boletim-tab.is-active[data-fi-sev="grave"] {
+  color: var(--fi-sev-grave-text);
+  background-color: var(--fi-status-boletim-bg);
+  border-color: var(--fi-status-boletim-border);
+}
+
+.fi-boletim-tab.is-active[data-fi-sev="moderada"] {
+  color: var(--fi-sev-moderada-text);
+  background-color: var(--fi-status-rumor-bg);
+  border-color: var(--fi-status-rumor-border);
+}
+
+.fi-boletim-tab.is-active[data-fi-sev="leve"] {
+  color: var(--fi-sev-leve-text);
+  background-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+.fi-boletim-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .fi-boletim-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  .fi-boletim-list::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .fi-boletim-list::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+  }
+}
+
+.fi-boletim-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: var(--fi-radius-inner);
+  background-color: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--fi-border-default);
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), border-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-boletim-item:hover {
+  background-color: var(--fi-surface-inset-hover);
+  border-color: var(--fi-border-hover);
+}
+
+.fi-boletim-item__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fi-boletim-entity {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fi-text-primary);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fi-boletim-link {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--fi-text-primary);
+}
+
+.fi-boletim-title {
+  margin: 0;
+  font-size: 0.855rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fi-text-primary);
+}
+
+.fi-boletim-link:hover .fi-boletim-title {
+  color: var(--fi-status-boletim-text);
+}
+
+.fi-boletim-arrow {
+  color: var(--fi-text-muted);
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fi-boletim-meter-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fi-meter__fill--desconhecida {
+  width: 18%;
+  background-color: rgba(148, 163, 184, 0.42);
+}
+
+.fi-boletim-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 0.72rem;
+  color: var(--fi-text-muted);
+}
+
+.fi-boletim-meta__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fi-boletim-prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--fi-font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: var(--fi-text-article);
+  background-color: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--fi-border-default);
+}
+
+.fi-boletim-more {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--fi-dur-fast) var(--fi-ease), background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-boletim-more:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-boletim-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--fi-space-2);
+  padding: var(--fi-space-5) 0;
+  flex: 1;
+}
+
+.fi-boletim-retry {
+  padding: 6px 12px;
+  color: var(--fi-text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Container Queries */
+@container fi-boletim (min-width: 560px) {
+  .fi-boletim-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@container fi-boletim (max-width: 290px) {
+  .fi-boletim-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
