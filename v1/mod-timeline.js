@@ -102,22 +102,31 @@
       return "";
     }
 
-    /* ---------------- Skeleton & Erro ---------------- */
-
-    function renderSkeleton() {
-      slot.innerHTML =
-        '<article class="fi-card fi-timeline-card" aria-label="Linha do Tempo">' +
+    function renderHead(headRight) {
+      return (
         '<div class="fi-timeline-head">' +
         '<div class="fi-timeline-head__left">' +
         '<span class="fi-timeline-head__icon">' + FI.icon("timeline") + "</span>" +
         '<h2 class="fi-title-module">Linha do Tempo</h2>' +
         "</div>" +
+        (headRight || "") +
+        "</div>"
+      );
+    }
+
+    /* ---------------- Skeleton & Erro ---------------- */
+
+    function renderSkeleton() {
+      slot.innerHTML =
+        '<article class="fi-card fi-timeline-card" aria-label="Linha do Tempo">' +
+        renderHead("") +
+        '<div class="fi-timeline-body">' +
+        '<div class="fi-timeline-skeleton-list" aria-hidden="true">' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
         "</div>" +
-        '<div style="display:flex;flex-direction:column;gap:8px;">' +
-        '<div class="fi-skeleton" style="height:40px;"></div>' +
-        '<div class="fi-skeleton" style="height:40px;"></div>' +
-        '<div class="fi-skeleton" style="height:40px;"></div>' +
-        '<div class="fi-skeleton" style="height:40px;"></div>' +
         "</div>" +
         "</article>";
     }
@@ -125,15 +134,12 @@
     function renderError() {
       slot.innerHTML =
         '<article class="fi-card fi-timeline-card" aria-label="Linha do Tempo">' +
-        '<div class="fi-timeline-head">' +
-        '<div class="fi-timeline-head__left">' +
-        '<span class="fi-timeline-head__icon">' + FI.icon("timeline") + "</span>" +
-        '<h2 class="fi-title-module">Linha do Tempo</h2>' +
-        "</div>" +
-        "</div>" +
+        renderHead("") +
+        '<div class="fi-timeline-body">' +
         '<div class="fi-timeline-state">' +
         '<p class="fi-text-ui fi-text-muted">Não foi possível carregar a Linha do Tempo agora.</p>' +
-        '<button type="button" class="fi-inset fi-inset--interactive fi-timeline-retry" data-fi-tl-retry="true">Tentar novamente</button>' +
+        '<button type="button" class="fi-timeline-retry" data-fi-tl-retry="true">Tentar novamente</button>' +
+        "</div>" +
         "</div>" +
         "</article>";
 
@@ -155,9 +161,11 @@
       var headRight =
         '<div class="fi-timeline-head__right">' +
         (hhmm && hhmm !== "--:--"
-          ? '<span class="fi-mono fi-text-muted" title="' +
+          ? '<time class="fi-timeline-updated" datetime="' +
+            esc(updatedAt) +
+            '" title="' +
             esc(stale ? "Cache local" : "Horário de Brasília") + '">' +
-            esc(hhmm) + (stale ? "*" : "") + "</span>"
+            esc(hhmm) + (stale ? " *" : "") + "</time>"
           : "") +
         '<button type="button" class="fi-timeline-refresh" data-fi-tl-refresh="true" aria-label="Atualizar Linha do Tempo" title="Atualizar">' +
         FI.icon("clock", "fi-icon--badge") +
@@ -173,15 +181,12 @@
       if (!allItems.length) {
         slot.innerHTML =
           '<article class="fi-card fi-timeline-card" aria-label="Linha do Tempo">' +
-          '<div class="fi-timeline-head">' +
-          '<div class="fi-timeline-head__left">' +
-          '<span class="fi-timeline-head__icon">' + FI.icon("timeline") + "</span>" +
-          '<h2 class="fi-title-module">Linha do Tempo</h2>' +
-          "</div>" + headRight +
-          "</div>" +
+          renderHead(headRight) +
+          '<div class="fi-timeline-body">' +
           filterBarHtml +
           '<div class="fi-timeline-state">' +
           '<p class="fi-text-ui fi-text-muted">O fluxo contínuo das notícias internacionais aparecerá aqui assim que o operário enviar o primeiro lote.</p>' +
+          "</div>" +
           "</div>" +
           "</article>";
         bindCardEvents();
@@ -192,7 +197,8 @@
         return matchesTerm(it, activeTermNorm);
       });
 
-      var cap = expanded ? filtered.length : isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var initialCap = isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var cap = expanded ? filtered.length : initialCap;
       var visible = filtered.slice(0, cap);
 
       var bodyHtml = "";
@@ -200,12 +206,13 @@
         bodyHtml =
           '<div class="fi-timeline-state">' +
           '<p class="fi-text-ui fi-text-muted">Nenhum item recente corresponde a <strong>"' + esc(activeTerm) + '"</strong>.</p>' +
-          '<button type="button" class="fi-inset fi-inset--interactive fi-timeline-retry" data-fi-tl-clear="true">Mostrar todos</button>' +
+          '<button type="button" class="fi-timeline-retry" data-fi-tl-clear="true">Mostrar todos</button>' +
           "</div>";
       } else {
         var listHtml = visible
           .map(function (it, idx) {
-            var timeStr = FI.utils.formatTimeBR(it.published_at || it.created_at);
+            var timeRaw = it.published_at || it.created_at || "";
+            var timeStr = FI.utils.formatTimeBR(timeRaw);
             var tipoMeta = FI.utils.getTipoMeta(it.tipo);
             var subParts = [];
             if (it.fonte) subParts.push(it.fonte);
@@ -218,7 +225,9 @@
               '<button type="button" class="fi-timeline-btn' +
               (selected ? " is-selected" : "") +
               '" data-fi-tl-open="' + esc(itemKey) + '">' +
-              '<span class="fi-timeline-time">' + esc(timeStr) + "</span>" +
+              (timeRaw
+                ? '<time class="fi-timeline-time" datetime="' + esc(timeRaw) + '">' + esc(timeStr) + "</time>"
+                : '<span class="fi-timeline-time">' + esc(timeStr) + "</span>") +
               '<span class="fi-timeline-rail" aria-hidden="true">' +
               '<span class="fi-timeline-dot ' + esc(getDotClass(it)) + '"></span>' +
               "</span>" +
@@ -234,7 +243,7 @@
         var remaining = filtered.length - visible.length;
         var moreHtml = remaining > 0
           ? '<button type="button" class="fi-timeline-more" data-fi-tl-more="true">Mostrar mais (' + remaining + ")</button>"
-          : expanded && filtered.length > MOBILE_INITIAL_CAP && isMobileView()
+          : expanded && filtered.length > initialCap
           ? '<button type="button" class="fi-timeline-more" data-fi-tl-more="true">Mostrar menos</button>'
           : "";
 
@@ -243,14 +252,11 @@
 
       slot.innerHTML =
         '<article class="fi-card fi-timeline-card" aria-label="Linha do Tempo">' +
-        '<div class="fi-timeline-head">' +
-        '<div class="fi-timeline-head__left">' +
-        '<span class="fi-timeline-head__icon">' + FI.icon("timeline") + "</span>" +
-        '<h2 class="fi-title-module">Linha do Tempo</h2>' +
-        "</div>" + headRight +
-        "</div>" +
+        renderHead(headRight) +
+        '<div class="fi-timeline-body">' +
         filterBarHtml +
         bodyHtml +
+        "</div>" +
         "</article>";
 
       bindCardEvents();
@@ -348,7 +354,7 @@
         badges += '<span class="fi-badge">' + esc(item.liga) + "</span>";
       }
 
-      var refDate = item.published_at || item.created_at;
+      var refDate = item.published_at || item.created_at || "";
       var fullDate = FI.utils.formatDateTimeBR(refDate);
       var relDate = FI.utils.relativeTimeBR(refDate);
       var fontesCount = Number(item.fontes_count) || 1;
@@ -392,7 +398,11 @@
         '<div class="fi-drawer-badges">' + badges + "</div>" +
         '<h2 id="fi-drawer-title" class="fi-drawer-title">' + esc(item.titulo_pt || "") + "</h2>" +
         '<div class="fi-drawer-dateline">' +
-        (fullDate ? '<span class="fi-mono">' + esc(fullDate) + "</span>" : "") +
+        (fullDate
+          ? (refDate
+            ? '<time class="fi-mono" datetime="' + esc(refDate) + '">' + esc(fullDate) + "</time>"
+            : '<span class="fi-mono">' + esc(fullDate) + "</span>")
+          : "") +
         (relDate ? "<span>" + esc(relDate) + "</span>" : "") +
         (fontesCount > 1 ? '<span class="fi-mono">' + fontesCount + " fontes</span>" : "") +
         "</div>" +
@@ -435,7 +445,6 @@
       drawer.setAttribute("data-open", "true");
       drawer.setAttribute("aria-hidden", "false");
 
-      // Atualiza estado selecionado na lista
       var btns = slot.querySelectorAll("[data-fi-tl-open]");
       for (var i = 0; i < btns.length; i++) {
         btns[i].classList.toggle("is-selected", btns[i].getAttribute("data-fi-tl-open") === itemKey);
@@ -518,19 +527,6 @@
           allItems = Array.isArray(res.data.items) ? res.data.items : [];
           updatedAt = res.data.updated_at || null;
           stale = res.stale === true;
-
-          // Mantem indicador da topbar sincronizado
-          var count = Number(res.data.hoje_count);
-          if (Number.isFinite(count)) {
-            FI.state.activityCount = count;
-            FI.state.activityUpdatedAt = updatedAt;
-            FI.events.emit("fi:activity:update", {
-              count: count,
-              updatedAt: updatedAt,
-              stale: stale,
-            });
-          }
-
           FI.viewTransition(render);
         } else {
           renderError();
