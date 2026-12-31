@@ -47,6 +47,17 @@
   --fi-raw-red-200: #F8C6C3;
   --fi-raw-red-100: #FDECEB;
 
+  /* Ambar escuro (hover de card solido) e paleta viva extra (rotacao) */
+  --fi-raw-amber-900: #92400E;
+  --fi-raw-teal-700: #0F766E;
+  --fi-raw-teal-800: #115E59;
+  --fi-raw-orange-700: #C2410C;
+  --fi-raw-orange-800: #9A3412;
+  --fi-raw-indigo-700: #4338CA;
+  --fi-raw-indigo-800: #3730A3;
+  --fi-raw-pink-700: #BE185D;
+  --fi-raw-pink-800: #9D174D;
+
   /* Escala base de espacamento (grade 4px / 8px) */
   --fi-space-1: 4px;
   --fi-space-2: 8px;
@@ -366,9 +377,20 @@ body {
 }
 
 /* Caixas de fundo colorido solido (destaques estilo globo.com) */
-.fi-box-solid {
+.fi-box-solid,
+.fi-card.fi-box-solid {
+  --fi-box-bg: var(--fi-cat-ligas-solid);
+  --fi-box-hover-bg: var(--fi-raw-green-800);
   color: var(--fi-text-inverse);
-  border-color: transparent;
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
+}
+
+.fi-card--interactive.fi-box-solid:hover,
+.fi-card.fi-box-solid:hover,
+a.fi-box-solid:hover {
+  background-color: var(--fi-box-hover-bg);
+  border-color: var(--fi-box-hover-bg);
 }
 
 .fi-box-solid a,
@@ -380,32 +402,79 @@ body {
 
 .fi-box-solid .fi-text-ui,
 .fi-box-solid .fi-text-muted {
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.fi-box-solid--ligas {
-  background-color: var(--fi-cat-ligas-solid);
-  border-color: var(--fi-cat-ligas-solid);
+.fi-box-solid--ligas,
+.fi-card.fi-box-solid--ligas {
+  --fi-box-bg: var(--fi-cat-ligas-solid);
+  --fi-box-hover-bg: var(--fi-raw-green-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
 }
 
-.fi-box-solid--mercado {
-  background-color: var(--fi-cat-mercado-solid);
-  border-color: var(--fi-cat-mercado-solid);
+.fi-box-solid--mercado,
+.fi-card.fi-box-solid--mercado {
+  --fi-box-bg: var(--fi-cat-mercado-solid);
+  --fi-box-hover-bg: var(--fi-raw-blue-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
 }
 
-.fi-box-solid--champions {
-  background-color: var(--fi-cat-champions-solid);
-  border-color: var(--fi-cat-champions-solid);
+.fi-box-solid--champions,
+.fi-card.fi-box-solid--champions {
+  --fi-box-bg: var(--fi-cat-champions-solid);
+  --fi-box-hover-bg: var(--fi-raw-purple-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
 }
 
-.fi-box-solid--bastidores {
-  background-color: var(--fi-cat-bastidores-solid);
-  border-color: var(--fi-cat-bastidores-solid);
+.fi-box-solid--bastidores,
+.fi-card.fi-box-solid--bastidores {
+  --fi-box-bg: var(--fi-cat-bastidores-solid);
+  --fi-box-hover-bg: var(--fi-raw-amber-900);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
 }
 
-.fi-box-solid--boletim {
-  background-color: var(--fi-cat-boletim-solid);
-  border-color: var(--fi-cat-boletim-solid);
+.fi-box-solid--boletim,
+.fi-card.fi-box-solid--boletim {
+  --fi-box-bg: var(--fi-cat-boletim-solid);
+  --fi-box-hover-bg: var(--fi-raw-red-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
+}
+
+.fi-box-solid--teal,
+.fi-card.fi-box-solid--teal {
+  --fi-box-bg: var(--fi-raw-teal-700);
+  --fi-box-hover-bg: var(--fi-raw-teal-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
+}
+
+.fi-box-solid--laranja,
+.fi-card.fi-box-solid--laranja {
+  --fi-box-bg: var(--fi-raw-orange-700);
+  --fi-box-hover-bg: var(--fi-raw-orange-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
+}
+
+.fi-box-solid--indigo,
+.fi-card.fi-box-solid--indigo {
+  --fi-box-bg: var(--fi-raw-indigo-700);
+  --fi-box-hover-bg: var(--fi-raw-indigo-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
+}
+
+.fi-box-solid--magenta,
+.fi-card.fi-box-solid--magenta {
+  --fi-box-bg: var(--fi-raw-pink-700);
+  --fi-box-hover-bg: var(--fi-raw-pink-800);
+  background-color: var(--fi-box-bg);
+  border-color: var(--fi-box-bg);
 }
 
 /* Divisores e superficies internas */
