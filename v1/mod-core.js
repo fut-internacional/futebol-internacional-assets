@@ -62,6 +62,15 @@
     contact: { id: "fi-slot-contact", label: "Contato e Suporte" },
   };
 
+  var STATIC_PAGE_WIDTHS = {
+    contato: "narrow",
+    sobre: "medium",
+    termos: "wide",
+    privacidade: "wide",
+    cookies: "wide",
+    institucional: "wide",
+  };
+
   var userCfg = global.FI_CONFIG && typeof global.FI_CONFIG === "object" ? global.FI_CONFIG : {};
   var config = {
     apiBase: String(userCfg.apiBase || DEFAULT_API_BASE).replace(/\/+$/, ""),
@@ -685,6 +694,7 @@
   var state = {
     manifest: DEFAULT_MANIFEST,
     pageType: "home",
+    pageKind: null,
     status: {},
     filters: { term: "" },
     posts: [],
@@ -863,6 +873,64 @@
     return "page";
   }
 
+  function detectStaticPageKind() {
+    var shell = document.getElementById("fi-page-shell");
+    if (shell) {
+      var explicit = normalizeText(shell.getAttribute("data-fi-page-kind"));
+      if (explicit && STATIC_PAGE_WIDTHS[explicit]) return explicit;
+    }
+    var path = normalizeText((global.location && global.location.pathname) || "");
+    if (path.indexOf("contato") !== -1 || path.indexOf("suporte") !== -1) return "contato";
+    if (path.indexOf("sobre") !== -1) return "sobre";
+    if (path.indexOf("termos") !== -1) return "termos";
+    if (path.indexOf("privacidade") !== -1) return "privacidade";
+    if (path.indexOf("cookie") !== -1) return "cookies";
+    return "institucional";
+  }
+
+  function enhanceStaticPage(pageKind) {
+    var shell = document.getElementById("fi-page-shell");
+    if (!shell) return null;
+
+    var widthKey = STATIC_PAGE_WIDTHS[pageKind] || "wide";
+    shell.setAttribute("data-fi-page-kind", pageKind);
+    shell.classList.remove("fi-page-shell--narrow", "fi-page-shell--medium", "fi-page-shell--wide");
+    shell.classList.add("fi-page-shell--" + widthKey);
+
+    var card = shell.querySelector(".fi-page-card");
+    if (card) {
+      card.classList.remove("fi-page-card--narrow", "fi-page-card--medium", "fi-page-card--wide");
+      card.classList.add("fi-page-card--" + widthKey);
+    }
+
+    if (!shell.querySelector(".fi-page-back")) {
+      var back = document.createElement("a");
+      back.className = "fi-page-back";
+      back.href = safeUrl(config.blogUrl + "/") || "/";
+      back.textContent = "← Voltar";
+      shell.insertBefore(back, shell.firstChild);
+    }
+
+    return shell;
+  }
+
+  function ensureContactSlot(pageKind) {
+    var existing = document.getElementById("fi-slot-contact");
+    if (existing) return existing;
+    if (pageKind !== "contato") return null;
+
+    var shell = document.getElementById("fi-page-shell");
+    if (!shell) return null;
+    if (shell.querySelector("form")) return null;
+
+    var host = shell.querySelector(".fi-page-card") || shell;
+    var slot = document.createElement("div");
+    slot.id = "fi-slot-contact";
+    slot.className = "fi-slot fi-page-contact-slot";
+    host.appendChild(slot);
+    return slot;
+  }
+
   function hydrateActivityIndicator() {
     return getBlock("timeline").then(function (res) {
       if (!res || !res.data) return;
@@ -902,6 +970,9 @@
     ensureToastRegion();
     cache.purgeExpired();
     state.pageType = detectPageType();
+    if (document.body && !document.body.getAttribute("data-fi-page")) {
+      document.body.setAttribute("data-fi-page", state.pageType);
+    }
 
     getBlock("manifest")
       .then(function (res) {
@@ -931,8 +1002,13 @@
           targets = ["post_extras"];
         } else if (state.pageType === "label") {
           targets = ["tags"];
-        } else if (document.getElementById("fi-slot-contact")) {
-          targets = ["contact"];
+        } else if (state.pageType === "page") {
+          var pageKind = detectStaticPageKind();
+          state.pageKind = pageKind;
+          enhanceStaticPage(pageKind);
+          if (ensureContactSlot(pageKind)) {
+            targets = ["contact"];
+          }
         }
 
         return Promise.allSettled(
