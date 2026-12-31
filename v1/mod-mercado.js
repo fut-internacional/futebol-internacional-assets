@@ -38,20 +38,29 @@
       }
     }
 
-    function renderSkeleton() {
-      slot.innerHTML =
-        '<article class="fi-card fi-mercado-card" aria-label="Termômetro do Mercado">' +
+    function renderHead(updatedHtml) {
+      return (
         '<div class="fi-mercado-head">' +
         '<div class="fi-mercado-head__left">' +
         '<span class="fi-mercado-head__icon">' + FI.icon("mercado") + "</span>" +
         '<h2 class="fi-title-module">Termômetro do Mercado</h2>' +
         "</div>" +
-        "</div>" +
+        (updatedHtml || "") +
+        "</div>"
+      );
+    }
+
+    function renderSkeleton() {
+      slot.innerHTML =
+        '<article class="fi-card fi-mercado-card" aria-label="Termômetro do Mercado">' +
+        renderHead("") +
+        '<div class="fi-mercado-body">' +
         '<div class="fi-skeleton" style="height:28px;width:72%;"></div>' +
-        '<div style="display:flex;flex-direction:column;gap:8px;">' +
+        '<div class="fi-mercado-skeleton-list" aria-hidden="true">' +
         '<div class="fi-skeleton" style="height:82px;"></div>' +
         '<div class="fi-skeleton" style="height:82px;"></div>' +
         '<div class="fi-skeleton" style="height:82px;"></div>' +
+        "</div>" +
         "</div>" +
         "</article>";
     }
@@ -59,15 +68,12 @@
     function renderError() {
       slot.innerHTML =
         '<article class="fi-card fi-mercado-card" aria-label="Termômetro do Mercado">' +
-        '<div class="fi-mercado-head">' +
-        '<div class="fi-mercado-head__left">' +
-        '<span class="fi-mercado-head__icon">' + FI.icon("mercado") + "</span>" +
-        '<h2 class="fi-title-module">Termômetro do Mercado</h2>' +
-        "</div>" +
-        "</div>" +
+        renderHead("") +
+        '<div class="fi-mercado-body">' +
         '<div class="fi-mercado-state">' +
         '<p class="fi-text-ui fi-text-muted">Não foi possível carregar as movimentações do mercado agora.</p>' +
-        '<button type="button" class="fi-inset fi-inset--interactive fi-mercado-retry" data-fi-mercado-retry="true">Tentar novamente</button>' +
+        '<button type="button" class="fi-mercado-retry" data-fi-mercado-retry="true">Tentar novamente</button>' +
+        "</div>" +
         "</div>" +
         "</article>";
 
@@ -135,23 +141,21 @@
     function render() {
       var hhmm = updatedAt ? FI.utils.formatTimeBR(updatedAt) : "";
       var updatedHtml = hhmm && hhmm !== "--:--"
-        ? '<span class="fi-mercado-updated" title="' +
+        ? '<time class="fi-mercado-updated" datetime="' +
+          esc(updatedAt) +
+          '" title="' +
           esc(stale ? "Cache local" : "Horário de Brasília") + '">' +
-          esc(hhmm) + (stale ? " *" : "") + "</span>"
+          esc(hhmm) + (stale ? " *" : "") + "</time>"
         : "";
 
       if (!allItems.length) {
         slot.innerHTML =
           '<article class="fi-card fi-mercado-card" aria-label="Termômetro do Mercado">' +
-          '<div class="fi-mercado-head">' +
-          '<div class="fi-mercado-head__left">' +
-          '<span class="fi-mercado-head__icon">' + FI.icon("mercado") + "</span>" +
-          '<h2 class="fi-title-module">Termômetro do Mercado</h2>' +
-          "</div>" +
-          updatedHtml +
-          "</div>" +
+          renderHead(updatedHtml) +
+          '<div class="fi-mercado-body">' +
           '<div class="fi-mercado-state">' +
           '<p class="fi-text-ui fi-text-muted">Nenhuma transferência registrada ainda. Rumores, negociações e acertos fechados entrarão aqui automaticamente.</p>' +
+          "</div>" +
           "</div>" +
           "</article>";
         return;
@@ -229,7 +233,8 @@
       }
 
       var filtered = getFilteredItems();
-      var cap = expanded ? filtered.length : isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var initialCap = isMobileView() ? MOBILE_INITIAL_CAP : DESKTOP_INITIAL_CAP;
+      var cap = expanded ? filtered.length : initialCap;
       var visible = filtered.slice(0, cap);
 
       var bodyHtml = "";
@@ -237,14 +242,19 @@
         bodyHtml =
           '<div class="fi-mercado-state">' +
           '<p class="fi-text-ui fi-text-muted">Nenhuma movimentação encontrada para os filtros selecionados.</p>' +
-          '<button type="button" class="fi-inset fi-inset--interactive fi-mercado-retry" data-fi-mercado-clear="true">Limpar filtros</button>' +
+          '<button type="button" class="fi-mercado-retry" data-fi-mercado-clear="true">Limpar filtros</button>' +
           "</div>";
       } else {
         var listItemsHtml = visible
           .map(function (it) {
-            var stMeta = STAGE_META[it.estagio_mercado] || { label: "Mercado", badge: "" };
+            var stageKey = Object.prototype.hasOwnProperty.call(STAGE_META, it.estagio_mercado)
+              ? it.estagio_mercado
+              : "";
+            var stMeta = stageKey ? STAGE_META[stageKey] : { label: "Mercado", badge: "fi-badge--mercado" };
+            var itemClass = "fi-mercado-item" + (stageKey ? " fi-mercado-item--" + stageKey : "");
             var href = FI.utils.safeUrl(it.link);
-            var timeStr = FI.utils.formatTimeBR(it.published_at || it.created_at);
+            var timeRaw = it.published_at || it.created_at || "";
+            var timeStr = timeRaw ? FI.utils.formatTimeBR(timeRaw) : "";
             var itemClubes = Array.isArray(it.clubes) ? it.clubes.slice(0, 2) : [];
             var fontesCount = Number(it.fontes_count) || 1;
 
@@ -258,19 +268,25 @@
 
             var clubesHtml = itemClubes
               .map(function (cl) {
+                var isClubActive = activeClube && norm(activeClube) === norm(cl);
                 return (
-                  '<button type="button" class="fi-mercado-club-chip" data-fi-club-chip="' +
-                  esc(cl) + '" title="Filtrar por ' + esc(cl) + '">' +
+                  '<button type="button" class="fi-mercado-club-chip' +
+                  (isClubActive ? " is-active" : "") +
+                  '" data-fi-club-chip="' + esc(cl) +
+                  '" aria-pressed="' + (isClubActive ? "true" : "false") +
+                  '" title="Filtrar por ' + esc(cl) + '">' +
                   esc(cl) + "</button>"
                 );
               })
               .join("");
 
             return (
-              '<article class="fi-mercado-item">' +
+              '<article class="' + itemClass + '">' +
               '<div class="fi-mercado-item__top">' +
               '<span class="fi-badge ' + esc(stMeta.badge) + '">' + esc(stMeta.label) + "</span>" +
-              (timeStr && timeStr !== "--:--" ? '<span class="fi-mono fi-text-muted">' + esc(timeStr) + "</span>" : "") +
+              (timeStr && timeStr !== "--:--"
+                ? '<time class="fi-mono fi-mercado-item__time" datetime="' + esc(timeRaw) + '">' + esc(timeStr) + "</time>"
+                : "") +
               "</div>" +
               titleHtml +
               (it.resumo ? '<p class="fi-mercado-item__summary">' + esc(it.resumo) + "</p>" : "") +
@@ -288,7 +304,7 @@
         var remaining = filtered.length - visible.length;
         var moreHtml = remaining > 0
           ? '<button type="button" class="fi-mercado-more" data-fi-mercado-more="true">Mostrar mais (' + remaining + ")</button>"
-          : expanded && filtered.length > MOBILE_INITIAL_CAP && isMobileView()
+          : expanded && filtered.length > initialCap
           ? '<button type="button" class="fi-mercado-more" data-fi-mercado-more="true">Mostrar menos</button>'
           : "";
 
@@ -297,16 +313,12 @@
 
       slot.innerHTML =
         '<article class="fi-card fi-mercado-card" aria-label="Termômetro do Mercado">' +
-        '<div class="fi-mercado-head">' +
-        '<div class="fi-mercado-head__left">' +
-        '<span class="fi-mercado-head__icon">' + FI.icon("mercado") + "</span>" +
-        '<h2 class="fi-title-module">Termômetro do Mercado</h2>' +
-        "</div>" +
-        updatedHtml +
-        "</div>" +
+        renderHead(updatedHtml) +
+        '<div class="fi-mercado-body">' +
         tabsHtml +
         filtersHtml +
         bodyHtml +
+        "</div>" +
         "</article>";
 
       bindEvents();
