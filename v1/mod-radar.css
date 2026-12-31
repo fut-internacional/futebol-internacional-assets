@@ -1,0 +1,311 @@
+.fi-radar-card {
+  container-type: inline-size;
+  container-name: fi-radar;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  height: 100%;
+}
+
+.fi-radar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-2);
+}
+
+.fi-radar-head__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fi-radar-head__icon {
+  color: var(--fi-status-negociacao-text);
+}
+
+.fi-radar-window {
+  font-family: var(--fi-font-mono);
+  font-size: 0.68rem;
+  color: var(--fi-text-muted);
+  padding: 3px 7px;
+  border-radius: var(--fi-radius-pill);
+  background-color: var(--fi-surface-inset);
+  border: 1px solid var(--fi-border-default);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fi-radar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.fi-radar-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fi-radar-tab {
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease),
+    color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-tab:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-radar-tab.is-active {
+  color: var(--fi-status-negociacao-text);
+  background-color: var(--fi-status-negociacao-bg);
+  border-color: var(--fi-status-negociacao-border);
+}
+
+/* Faixa de filtro ativo */
+.fi-radar-active-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background-color: var(--fi-status-negociacao-bg);
+  border: 1px solid var(--fi-status-negociacao-border);
+  font-size: 0.76rem;
+  color: var(--fi-status-negociacao-text);
+}
+
+.fi-radar-active-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fi-radar-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--fi-status-negociacao-border);
+  background-color: rgba(8, 10, 15, 0.35);
+  color: var(--fi-text-primary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-mini-btn:hover {
+  background-color: rgba(59, 130, 246, 0.25);
+}
+
+/* Lista de barras horizontais */
+.fi-radar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.fi-radar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.fi-radar-bar-btn {
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background-color: rgba(255, 255, 255, 0.025);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition:
+    background-color var(--fi-dur-fast) var(--fi-ease),
+    border-color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-bar-btn:hover {
+  background-color: var(--fi-surface-inset-hover);
+  border-color: var(--fi-border-default);
+}
+
+.fi-radar-bar-btn.is-active {
+  background-color: var(--fi-status-negociacao-bg);
+  border-color: var(--fi-status-negociacao-border);
+}
+
+.fi-radar-bar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fi-radar-term-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fi-radar-term {
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fi-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fi-radar-cat {
+  font-family: var(--fi-font-mono);
+  font-size: 0.64rem;
+  color: var(--fi-text-muted);
+  text-transform: lowercase;
+  flex-shrink: 0;
+}
+
+.fi-radar-metric {
+  font-family: var(--fi-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--fi-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fi-radar-bar-btn.is-active .fi-radar-metric {
+  color: var(--fi-status-negociacao-text);
+}
+
+.fi-radar-meter {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--fi-radius-pill);
+  background-color: var(--fi-surface-inset);
+  overflow: hidden;
+}
+
+.fi-radar-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.45), rgba(52, 211, 153, 0.78));
+  transition: width var(--fi-dur-slow) var(--fi-ease), background var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-bar-btn.is-active .fi-radar-meter__fill {
+  background: var(--fi-accent-blue);
+}
+
+.fi-radar-search-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fi-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-search-btn:hover {
+  background-color: var(--fi-surface-inset-hover);
+  color: var(--fi-text-primary);
+}
+
+.fi-radar-toggle {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-default);
+  background-color: var(--fi-surface-inset);
+  color: var(--fi-text-secondary);
+  font-family: var(--fi-font-sans);
+  font-size: 0.73rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--fi-dur-fast) var(--fi-ease), color var(--fi-dur-fast) var(--fi-ease);
+}
+
+.fi-radar-toggle:hover {
+  color: var(--fi-text-primary);
+  background-color: var(--fi-surface-inset-hover);
+}
+
+.fi-radar-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--fi-space-2);
+  padding: var(--fi-space-4) 0;
+  flex: 1;
+}
+
+.fi-radar-retry {
+  padding: 6px 12px;
+  color: var(--fi-text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Container Queries */
+@container fi-radar (max-width: 280px) {
+  .fi-radar-cat {
+    display: none;
+  }
+}
+
+@container fi-radar (min-width: 440px) {
+  .fi-radar-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-radar-meter__fill {
+    transition: none;
+  }
+}
