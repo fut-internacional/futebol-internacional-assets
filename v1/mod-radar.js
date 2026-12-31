@@ -26,20 +26,29 @@
     var activeCategory = "todos";
     var expanded = false;
 
-    function renderSkeleton() {
-      slot.innerHTML =
-        '<article class="fi-card fi-radar-card" aria-label="Radar em Alta">' +
+    function renderHead(windowTagHtml) {
+      return (
         '<div class="fi-radar-head">' +
         '<div class="fi-radar-head__left">' +
         '<span class="fi-radar-head__icon">' + FI.icon("radar") + "</span>" +
         '<h2 class="fi-title-module">Radar em Alta</h2>' +
         "</div>" +
+        (windowTagHtml || "") +
+        "</div>"
+      );
+    }
+
+    function renderSkeleton() {
+      slot.innerHTML =
+        '<article class="fi-card fi-radar-card" aria-label="Radar em Alta">' +
+        renderHead("") +
+        '<div class="fi-radar-body">' +
+        '<div class="fi-radar-skeleton-list" aria-hidden="true">' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
+        '<div class="fi-skeleton" style="height:40px;"></div>' +
         "</div>" +
-        '<div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;">' +
-        '<div class="fi-skeleton" style="height:34px;"></div>' +
-        '<div class="fi-skeleton" style="height:34px;"></div>' +
-        '<div class="fi-skeleton" style="height:34px;"></div>' +
-        '<div class="fi-skeleton" style="height:34px;"></div>' +
         "</div>" +
         "</article>";
     }
@@ -47,15 +56,12 @@
     function renderError() {
       slot.innerHTML =
         '<article class="fi-card fi-radar-card" aria-label="Radar em Alta">' +
-        '<div class="fi-radar-head">' +
-        '<div class="fi-radar-head__left">' +
-        '<span class="fi-radar-head__icon">' + FI.icon("radar") + "</span>" +
-        '<h2 class="fi-title-module">Radar em Alta</h2>' +
-        "</div>" +
-        "</div>" +
+        renderHead("") +
+        '<div class="fi-radar-body">' +
         '<div class="fi-radar-state">' +
         '<p class="fi-text-ui fi-text-muted">Não foi possível carregar o Radar agora.</p>' +
-        '<button type="button" class="fi-inset fi-inset--interactive fi-radar-retry" data-fi-radar-retry="true">Tentar novamente</button>' +
+        '<button type="button" class="fi-radar-retry" data-fi-radar-retry="true">Tentar novamente</button>' +
+        "</div>" +
         "</div>" +
         "</article>";
 
@@ -135,19 +141,30 @@
       var windowTitle = hhmm && hhmm !== "--:--"
         ? "Atualizado às " + hhmm + (stale ? " (cache)" : "")
         : "Janela de menções";
+      var windowTagHtml = updatedAt
+        ? '<time class="fi-radar-window" datetime="' +
+          esc(updatedAt) +
+          '" title="' +
+          esc(windowTitle) +
+          '">' +
+          esc(windowLabel) +
+          (stale ? " *" : "") +
+          "</time>"
+        : '<span class="fi-radar-window" title="' +
+          esc(windowTitle) +
+          '">' +
+          esc(windowLabel) +
+          (stale ? " *" : "") +
+          "</span>";
 
       if (!allItems.length) {
         slot.innerHTML =
           '<article class="fi-card fi-radar-card" aria-label="Radar em Alta">' +
-          '<div class="fi-radar-head">' +
-          '<div class="fi-radar-head__left">' +
-          '<span class="fi-radar-head__icon">' + FI.icon("radar") + "</span>" +
-          '<h2 class="fi-title-module">Radar em Alta</h2>' +
-          "</div>" +
-          '<span class="fi-radar-window" title="' + esc(windowTitle) + '">' + esc(windowLabel) + "</span>" +
-          "</div>" +
+          renderHead(windowTagHtml) +
+          '<div class="fi-radar-body">' +
           '<div class="fi-radar-state">' +
           '<p class="fi-text-ui fi-text-muted">Os clubes, atletas e ligas mais citados entrarão aqui conforme as notícias forem coletadas.</p>' +
+          "</div>" +
           "</div>" +
           "</article>";
         return;
@@ -227,19 +244,13 @@
 
       slot.innerHTML =
         '<article class="fi-card fi-radar-card" aria-label="Radar em Alta">' +
-        '<div class="fi-radar-head">' +
-        '<div class="fi-radar-head__left">' +
-        '<span class="fi-radar-head__icon">' + FI.icon("radar") + "</span>" +
-        '<h2 class="fi-title-module">Radar em Alta</h2>' +
-        "</div>" +
-        '<span class="fi-radar-window" title="' + esc(windowTitle) + '">' +
-        esc(windowLabel) + (stale ? " *" : "") +
-        "</span>" +
-        "</div>" +
+        renderHead(windowTagHtml) +
+        '<div class="fi-radar-body">' +
         buildTabsHtml() +
         activeBarHtml +
         '<ul class="fi-radar-list">' + listHtml + "</ul>" +
         toggleHtml +
+        "</div>" +
         "</article>";
 
       bindEvents();
