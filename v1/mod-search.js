@@ -7,6 +7,7 @@
     { key: "tudo", label: "Tudo" },
     { key: "mercado", label: "Mercado" },
     { key: "lesao", label: "Boletim" },
+    { key: "champions", label: "Champions" },
     { key: "pos-jogo", label: "Pós-jogo" },
     { key: "bastidores", label: "Bastidores" },
   ];
@@ -116,6 +117,20 @@
         _l: norm(liga),
         _entities: norm(clubes.concat(atletas).join(" ")),
       };
+    }
+
+    function matchesTab(entry, tabKey) {
+      if (tabKey === "tudo") return true;
+      if (entry.tp === tabKey) return true;
+      if (tabKey === "champions") {
+        return (
+          entry._l.indexOf("champions") !== -1 ||
+          entry._l.indexOf("ucl") !== -1 ||
+          entry._t.indexOf("champions") !== -1
+        );
+      }
+      if (tabKey === "bastidores" && entry.tp === "opiniao") return true;
+      return false;
     }
 
     function getAllEntries() {
@@ -250,7 +265,11 @@
         .map(function (entry, idx) {
           var meta = FI.utils.getTipoMeta(entry.tp);
           var badgeLabel = entry.internal ? "Matéria" : meta.label;
-          var badgeCls = entry.internal ? "fi-badge--fechado" : meta.badge;
+          var badgeCls = entry.internal
+            ? typeof FI.utils.getEditoriaMeta === "function"
+              ? FI.utils.getEditoriaMeta(entry.l || entry.tp).badgeClass
+              : "fi-badge--ligas"
+            : meta.badge;
           var tag = entry.l || (entry.c.length ? entry.c[0] : "");
           var hhmm = entry.dt ? FI.utils.formatTimeBR(entry.dt) : "";
           var targetAttrs = entry.internal
@@ -319,7 +338,7 @@
         activeTab === "tudo"
           ? all
           : all.filter(function (e) {
-              return e.tp === activeTab;
+              return matchesTab(e, activeTab);
             });
 
       if (indexError && !filteredByTab.length) {
@@ -329,7 +348,7 @@
           '<div class="fi-search-empty">' +
           FI.icon("alert") +
           "<p>Não foi possível carregar o índice de busca agora.</p>" +
-          '<button type="button" class="fi-inset fi-inset--interactive" id="fi-search-retry" style="padding:7px 14px;color:var(--fi-text-primary);font-size:0.8125rem;cursor:pointer;">Tentar novamente</button></div>';
+          '<button type="button" class="fi-inset fi-inset--interactive" id="fi-search-retry" style="padding:7px 14px;color:var(--fi-text-primary);font-size:0.8125rem;font-family:inherit;cursor:pointer;">Tentar novamente</button></div>';
         var retryBtn = document.getElementById("fi-search-retry");
         if (retryBtn) {
           retryBtn.addEventListener("click", function () {
